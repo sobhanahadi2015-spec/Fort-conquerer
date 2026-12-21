@@ -59,7 +59,7 @@ def main():
         assert pr == '(F)F', (op_name, pr)
         assert flags & 0x8, (op_name, 'not static')
         assert flags & 0x1, (op_name, 'not public')
-        assert ins == 1 and insc >= 7 and tries == 0, (op_name, regs, ins, outs, tries, insc)
+        assert ins == 1 and insc >= 8 and tries == 0, (op_name, regs, ins, outs, tries, insc)
         assert midx not in reach, (op_name, 'host reachable!')
         mm = dex.mid_of.get(('Ljava/lang/Math;', op_name, '(D)D'))
         assert mm is not None, op_name
@@ -72,14 +72,18 @@ def main():
         regs, ins, outs, tries, insc = dex.code_header(coff)
         R = max(regs, 3)
         p = R - 1
+        # param is the LAST register (ins_size=1): copy to scratch v0 first,
+        # because the wide double needs v0,v1 (in-place conversion would run
+        # off the end of the register file -> VerifyError, v1 shim bug).
         units = [
-            0x89 | (p << 8) | (p << 12),   # float-to-double p,p
+            0x01 | (p << 12),              # move v0, p
+            0x89,                          # float-to-double v0,v0
             0x71 | (1 << 12),              # invoke-static argc=1, G=0
             math_midx[op_name],
-            p,                             # C=p
-            0x0b | (p << 8),               # move-result-wide p
-            0x8c | (p << 8) | (p << 12),   # double-to-float p,p
-            0x0f | (p << 8),               # return p
+            0,                             # C=v0
+            0x0b,                          # move-result-wide v0
+            0x8c,                          # double-to-float v0,v0
+            0x0f,                          # return v0
         ]
         w16(coff + 0, R)
         w16(coff + 2, ins)                 # ins_size unchanged (=1)
@@ -113,6 +117,27 @@ def main():
     print(f'redirected {n_sites} FloatMath call sites')
     assert n_sites == 28, n_sites
 
+    # --- neutralize Apache-HTTP background threads (org.apache.http.legacy is
+    # not on the bootclasspath for targetSdk>=28; these post to long-dead
+    # servers. First insn pattern: `new DefaultHttpClient` -> NoClassDefFoundError
+    # -> uncaught in thread -> process death. DiscountManager one fires from
+    # GameActivity.onCreate.) ---
+    NEUTRALIZE = [
+        ('Lcom/droidhen/fortconquer/kits/DiscountManager$NetworkService;', 'run', '()V'),
+        ('Lcom/droidhen/fortconquer/kits/ArenaAgent$NetworkService;', 'run', '()V'),
+        ('Lorg/anddev/andengine/util/levelstats/LevelStatsDBConnector$1;', 'run', '()V'),
+    ]
+    for cn, nm, pr in NEUTRALIZE:
+        midx = dex.mid_of[(cn, nm, pr)]
+        flags, coff = dex.code_off_of[midx]
+        assert coff, (cn, nm)
+        _, _, _, _, insc = dex.code_header(coff)
+        w16(coff + 16, 0x000e)             # return-void
+        for i in range(1, insc):
+            w16(coff + 16 + i * 2, 0x0000) # nop-fill the rest
+        w32(coff + 8, 0)                   # debug_info_off = 0
+        print(f'neutralized {cn}->{nm}{pr} (insns={insc})')
+
     # --- dex header signature + checksum ---
     sig = hashlib.sha1(bytes(data[32:])).digest()
     data[12:32] = sig
@@ -139,6 +164,8 @@ def main():
     print(f'self-verify FloatMath invokes remaining: {left}')
     assert left == 0
     changed = sum(1 for a, b in zip(orig, data) if a != b)
+    for cn, nm, pr in NEUTRALIZE:
+        pass
     print(f'changed bytes: {changed}')
     print('PATCH OK')
 
