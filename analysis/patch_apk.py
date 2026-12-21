@@ -311,60 +311,83 @@ def write_zip(entries):
     return bytes(out), cd_start
 
 # ------------------------------------------------------------------ v2 ----
-def section_digest(data):
-    digests = []
+def _chunk_digests(data):
+    out = []
     for i in range(0, len(data), 1 << 20) or [0]:
         chunk = data[i:i + (1 << 20)]
         h = hashlib.sha256()
-        h.update(struct.pack('<I', 0xA5))
+        h.update(b'\xa5')
         h.update(struct.pack('<I', len(chunk)))
         h.update(chunk)
-        digests.append(h.digest())
+        out.append(h.digest())
+    return out
+
+def _final_digest(chunk_digests):
     h = hashlib.sha256()
-    h.update(struct.pack('<I', 0x5A5A5A5A))
-    h.update(struct.pack('<I', len(digests)))
-    for d in digests:
+    h.update(b'\x5a')
+    h.update(struct.pack('<I', len(chunk_digests)))
+    for d in chunk_digests:
         h.update(d)
     return h.digest()
 
-def build_v2_block(zip_no_block, cd_start, block_len, key, cert):
+def _lp(b):
+    return struct.pack('<I', len(b)) + b
+
+def _entry(algo, data):
+    """One digests/signatures list entry: [entry_len][algo][data_len][data],
+    where entry_len counts algo+data_len+data (not the entry_len field)."""
+    inner = struct.pack('<II', algo, len(data)) + data
+    return struct.pack('<I', len(inner)) + inner
+
+def build_v2_block(zip_no_block, eocd_off, cd_start, block_len, key, cert):
+    """APK v2 signing block per apksig spec (validated byte-for-byte against
+    the known-good original APK by verify_v2.py).
+
+    Digest = SHA256(0x5a || u32(total_chunks) || chunk_digests...), chunks
+    taken per section (1=entries, 3=CD, 4=EOCD with CD-offset := block
+    start), each chunk SHA256(0xa5 || u32 len || chunk).
+    Structure: value = [u32 seq_total][u32 signer_len][u32 sd_len][signed
+    data][u32 sigs_total][entries][u32 pk_len][pubkey].
+    """
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric import padding
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-    cd_off_new = cd_start + block_len
-    eocd = bytearray(zip_no_block[-22:])
-    struct.pack_into('<I', eocd, 16, cd_off_new)
-    d1 = section_digest(zip_no_block[:cd_start])
-    d2 = section_digest(zip_no_block[cd_start:-22])
-    d3 = section_digest(bytes(eocd))
-    combined = hashlib.sha256(d1 + d2 + d3).digest()
-    digests = struct.pack('<II', 1, len(combined)) + combined
+    eocd = bytearray(zip_no_block[eocd_off:])
+    struct.pack_into('<I', eocd, 16, cd_start)
+    chunk_digests = (_chunk_digests(zip_no_block[:cd_start]) +
+                     _chunk_digests(zip_no_block[cd_start:eocd_off]) +
+                     _chunk_digests(bytes(eocd)))
+    combined = _final_digest(chunk_digests)
+    digests_seq = _lp(_entry(0x0103, combined))
     cert_der = cert.public_bytes(Encoding.DER)
-    certs = struct.pack('<I', len(cert_der)) + cert_der
-    signed_data = (struct.pack('<I', len(digests)) + digests +
-                   struct.pack('<I', len(certs)) + certs +
-                   struct.pack('<I', 0))
+    certs_seq = _lp(_lp(cert_der))
+    attrs_seq = struct.pack('<I', 0)
+    signed_data = digests_seq + certs_seq + attrs_seq
     signature = key.sign(signed_data, padding.PKCS1v15(), hashes.SHA256())
-    sigs = struct.pack('<II', 0x0103, len(signature)) + signature
+    sigs_seq = _lp(_entry(0x0103, signature))
     pubkey = key.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
-    value = (struct.pack('<I', len(signed_data)) + signed_data +
-             struct.pack('<I', len(sigs)) + sigs +
-             struct.pack('<I', len(pubkey)) + pubkey)
+    signer_body = _lp(signed_data) + sigs_seq + _lp(pubkey)
+    signer_field = struct.pack('<I', len(signer_body)) + signer_body
+    value = struct.pack('<I', len(signer_field)) + signer_field
     pair = struct.pack('<Q', len(value) + 4) + struct.pack('<I', 0x7109871A) + value
     size = len(pair) + 8 + 16
-    return struct.pack('<Q', size) + pair + struct.pack('<Q', size) + b'APK Sig Block 42'
+    block = struct.pack('<Q', size) + pair + struct.pack('<Q', size) + b'APK Sig Block 42'
+    assert len(block) == block_len, (len(block), block_len)
+    return block
 
 def v2_block_length(key, cert):
-    from cryptography.hazmat.primitives.serialization import Encoding
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
     cert_der = cert.public_bytes(Encoding.DER)
     sig_len = key.key_size // 8
-    digests = 8 + 32
-    certs = 4 + len(cert_der)
-    signed_data = 4 + digests + 4 + certs + 4
-    sigs = 8 + sig_len
-    pubkey_len = len(key.public_key().public_bytes(
-        Encoding.DER, __import__('cryptography.hazmat.primitives.serialization', fromlist=['PublicFormat']).PublicFormat.SubjectPublicKeyInfo))
-    value = 4 + signed_data + 4 + sigs + 4 + pubkey_len
+    digests_seq = 4 + (4 + 8 + 32)
+    certs_seq = 4 + (4 + len(cert_der))
+    attrs_seq = 4
+    signed_data = digests_seq + certs_seq + attrs_seq
+    sigs_seq = 4 + (4 + 8 + sig_len)
+    pubkey_len = len(key.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo))
+    signer_body = (4 + signed_data) + sigs_seq + (4 + pubkey_len)
+    signer_field = 4 + signer_body
+    value = 4 + signer_field
     pair = 8 + 4 + value
     return 8 + pair + 8 + 16
 
@@ -420,12 +443,12 @@ def main():
 
     blob, cd_start = write_zip(entries)
     blen = v2_block_length(key, cert)
-    block = build_v2_block(blob, cd_start, blen, key, cert)
+    eocd_off = len(blob) - 22
+    block = build_v2_block(blob, eocd_off, cd_start, blen, key, cert)
     assert len(block) == blen, (len(block), blen)
     # insert block right before CD; fix EOCD cd offset
     before, cd_and_rest = blob[:cd_start], bytearray(blob[cd_start:])
-    eocd_off = len(cd_and_rest) - 22
-    struct.pack_into('<I', cd_and_rest, eocd_off + 16, cd_start + blen)
+    struct.pack_into('<I', cd_and_rest, len(cd_and_rest) - 22 + 16, cd_start + blen)
     final = before + block + bytes(cd_and_rest)
     open(DST, 'wb').write(final)
     print(f'[patch] wrote {DST}: {len(final)} bytes (block {blen} @ {cd_start})')
