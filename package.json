@@ -9,6 +9,9 @@
     "dist:win:dir": "electron-builder --win dir"
   },
   "devDependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
     "electron": "^31.7.7",
     "electron-builder": "^24.13.3"
   },

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fort Conquer</string>
+    <string name="title_activity_main">Fort Conquer</string>
+    <string name="package_name">com.fortconquer.revival</string>
+    <string name="custom_url_scheme">com.fortconquer.revival</string>
+</resources>

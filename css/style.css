@@ -134,3 +134,6 @@ html, body {
 .btn:disabled, .btn.poor { opacity: .45; cursor: not-allowed; }
 #stage.armed #cv { cursor: crosshair; }
 #cv { cursor: default; }
+
+/* Android WebView: no pull-to-refresh / rubber-banding */
+html, body { overscroll-behavior: none; }

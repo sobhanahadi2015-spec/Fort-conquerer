@@ -1,0 +1,72 @@
+name: Build Android APK
+
+# Builds a sideloadable debug APK from the same HTML5 game core with
+# Capacitor + Gradle, and attaches it to a GitHub Release.
+# The game assets are all procedural (js/sprites.js) — no third-party
+# assets are included in the APK.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "arena/**"]
+    paths:
+      - "index.html"
+      - "css/**"
+      - "js/**"
+      - "capacitor.config.json"
+      - "android/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/build-android.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-34 build-tools;34.0.0"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Stage web assets and sync Capacitor
+        shell: bash
+        run: |
+          mkdir -p www
+          cp index.html manifest.json icon-192.png icon-512.png www/
+          cp -r css js www/
+          npx cap sync android
+
+      - name: Build debug APK
+        shell: bash
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Prepare artifact
+        shell: bash
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk FortConquer-Android.apk
+          ls -la FortConquer-Android.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-build-${{ github.run_number }}
+          name: "Fort Conquer — Android build ${{ github.run_number }}"
+          prerelease: true
+          files: FortConquer-Android.apk
+          fail_on_unmatched_files: true

@@ -821,7 +821,7 @@
     running = true;
     requestAnimationFrame(frame);
   }
-  if (location.protocol === 'http:' || location.protocol === 'https:') {
+  if (!window.Capacitor && (location.protocol === 'http:' || location.protocol === 'https:')) {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
     }

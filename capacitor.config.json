@@ -1,0 +1,11 @@
+{
+  "appId": "com.fortconquer.revival",
+  "appName": "Fort Conquer",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
