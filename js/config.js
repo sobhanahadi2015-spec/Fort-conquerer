@@ -16,7 +16,7 @@ window.TIER_MUL = [1, 1.75, 2.9];
 window.GAME_CONFIG = {
   startCoins: 40,
   energyMax: 16,
-  energyRegen: 1.6,       // per second
+  energyRegen: 2.4,       // per second (tuned: parity with late-wave enemy spawn income)
   energyStart: 10,
   playerFortHP: 1300,
   fortHealPerWave: 200,
@@ -27,7 +27,7 @@ window.GAME_CONFIG = {
   fuseCost: 25,
   maxWave: 15,            // beat this to "conquer"
   bossEvery: 5,
-  enemyAtkMul: 0.85,      // enemies hit a bit softer than player equivalents
+  enemyAtkMul: 0.75,      // enemies hit softer than player equivalents (tuned: tier-3 parity trap at wave 11+)
 };
 
 // which enemy species unlock at which wave
@@ -39,9 +39,9 @@ window.ENEMY_UNLOCK = [
   { wave: 9, species: ['dragon'] },
 ];
 
-window.ENEMY_BUDGET = function (wave) { return 18 + wave * 11; };
+window.ENEMY_BUDGET = function (wave) { return 18 + wave * 8; };  // tuned down from *11: wave 11+ was unwinnable (tier-3 parity + budget)
 window.ENEMY_FORT_HP = function (wave, isBoss) {
-  return Math.round((450 + wave * 120 + wave * wave * 9) * (isBoss ? 1.35 : 1));
+  return Math.round((450 + wave * 120 + wave * wave * 9) * (isBoss ? 1.2 : 1));
 };
 window.ENEMY_TIER = function (wave) { return Math.min(3, 1 + Math.floor((wave - 1) / 5)); };
 

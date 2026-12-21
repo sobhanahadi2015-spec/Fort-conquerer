@@ -119,3 +119,18 @@ html, body {
 .toast.show { opacity: 1; }
 
 .foot { font-size: 12px; color: var(--muted); margin-top: 14px; }
+
+/* ---- Desktop (Windows/Electron) polish ---- */
+.card:hover, .labcard:hover { border-color: #ffffff66; transform: translateY(-2px); }
+.card .pcv { width: 66px; height: 44px; pointer-events: none; }
+.card .keyhint {
+  position: absolute; top: 4px; left: 4px; min-width: 16px; height: 16px;
+  border-radius: 5px; background: #00000066; color: var(--accent);
+  font-size: 10px; font-weight: 800; line-height: 16px; text-align: center; padding: 0 3px;
+}
+.labcard .pcv { width: 88px; height: 58px; pointer-events: none; }
+.icon-btn:hover { background: #2e3a63; }
+#btnSpeed { min-width: 64px; font-weight: 700; }
+.btn:disabled, .btn.poor { opacity: .45; cursor: not-allowed; }
+#stage.armed #cv { cursor: crosshair; }
+#cv { cursor: default; }

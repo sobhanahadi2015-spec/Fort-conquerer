@@ -1,0 +1,42 @@
+{
+  "name": "fort-conquer",
+  "version": "1.0.0",
+  "description": "Fort Conquer – nostalgic tower-defense revival (Windows desktop edition)",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable zip",
+    "dist:win:dir": "electron-builder --win dir"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.fortconquer.revival",
+    "productName": "Fort Conquer",
+    "copyright": "Personal revival project",
+    "files": [
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "electron/**/*",
+      "icon-512.png",
+      "icon-192.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "zip"
+      ],
+      "artifactName": "FortConquer-${version}-win-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "FortConquer-Windows.exe"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

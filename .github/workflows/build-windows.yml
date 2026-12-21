@@ -1,0 +1,51 @@
+name: Build Windows edition
+
+# Builds the portable Windows EXE with Electron on a Windows runner and
+# attaches it to a GitHub Release. All game art is drawn procedurally in
+# code (js/sprites.js) — no third-party assets are included.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "arena/**"]
+    paths:
+      - "index.html"
+      - "css/**"
+      - "js/**"
+      - "electron/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Package Windows app (portable EXE + zip)
+        run: npm run dist:win
+
+      - name: List build output
+        shell: bash
+        run: ls -la dist/
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-build-${{ github.run_number }}
+          name: "Fort Conquer — Windows build ${{ github.run_number }}"
+          prerelease: true
+          files: |
+            dist/*.exe
+            dist/*.zip
+          fail_on_unmatched_files: true

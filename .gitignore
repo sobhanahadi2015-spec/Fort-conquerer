@@ -5,3 +5,7 @@
 /fort-conquer.apk
 /private/
 /delivery/
+
+node_modules/
+dist/
+*.log
