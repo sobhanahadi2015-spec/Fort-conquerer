@@ -17,3 +17,5 @@ android/app/build/
 android/build/
 android/.gradle/
 android/local.properties
+androguard.db
+__pycache__/
