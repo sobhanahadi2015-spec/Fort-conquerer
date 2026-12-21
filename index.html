@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1320" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <title>Fort Conquer – نوستالژی</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game">
+    <!-- TOP HUD -->
+    <div id="hud">
+      <div class="stat"><b id="hudWave">۱</b><span>موج</span></div>
+      <div class="stat"><b id="hudCoins">۰</b><span>سکه</span></div>
+      <div class="energy-wrap">
+        <div class="energy-bar"><div class="energy-fill" id="energyFill"></div></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px">انرژی</div>
+      </div>
+      <div class="grow"></div>
+      <button class="icon-btn" id="btnMute" title="صدا">🔊</button>
+      <button class="icon-btn" id="btnPause" title="توقف">⏸</button>
+      <button class="icon-btn" id="btnHelp" title="راهنما">؟</button>
+    </div>
+
+    <!-- STAGE -->
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div class="toast" id="toast"></div>
+
+      <!-- MAIN MENU -->
+      <div class="overlay show" id="ovMenu">
+        <div class="panel">
+          <h1>🏰 Fort Conquer</h1>
+          <p>بازسازی مدرن بازی نوستالژیک دفاع برج – موجوداتت رو تکامل بده و قلعه دشمن رو فتح کن!</p>
+          <button class="btn" id="btnPlay">شروع بازی ▶</button>
+          <button class="btn alt" id="btnHow">راهنما</button>
+          <div class="foot">روی اندروید جدید: در Chrome باز کن → منوی ⋮ → «افزودن به صفحه اصلی»</div>
+        </div>
+      </div>
+
+      <!-- HOW TO -->
+      <div class="overlay" id="ovHow">
+        <div class="panel">
+          <h2>چطور بازی کنیم؟</h2>
+          <ul class="how">
+            <li>در هر موج، هیولاهای دشمن از سمت راست حمله می‌کنند. قلعه تو سمت چپه.</li>
+            <li>روی یه کارت در پایین بزن تا انتخاب شه، بعد روی یه لاین (ردیف) توی میدان بزن تا موجودت رو بفرستی.</li>
+            <li>هر فرستادن انرژی مصرف می‌کنه؛ انرژی با زمان پر می‌شه.</li>
+            <li>موجودات وقتی به هم می‌رسن خودشون می‌جنگن. هدف: نابودی قلعه دشمن قبل از اینکه قلعه خودت شکسته شه.</li>
+            <li>بین موج‌ها توی آزمایشگاه: روی کارت بزن تا انتخاب شه، دوباره روی خودش بزن تا <b>تکامل</b> یابد (قوی‌تر می‌شه)، یا روی کارت دیگه بزن تا دو موجود <b>ادغام</b> شن و یه دست‌ساخته جدید بسازن.</li>
+            <li>هر ۵ موج یه غول‌آخر (Boss) داریم. موج ۱۵ پیروزی نهاییه!</li>
+          </ul>
+          <button class="btn" id="btnHowClose">فهمیدم</button>
+        </div>
+      </div>
+
+      <!-- LAB (between waves) -->
+      <div class="overlay" id="ovLab">
+        <div class="panel">
+          <h2>🧪 آزمایشگاه تکامل</h2>
+          <p>سکه‌ها: <b id="labCoins">۰</b> — کارتی رو انتخاب کن؛ دوباره روی خودش بزن تا تکامل یابد، یا روی کارت دیگه بزن تا ادغام شود.</p>
+          <div id="labCards"></div>
+          <div class="lab-hint" id="labHint"></div>
+          <button class="btn" id="btnStartWave">شروع موج بعد ⚔</button>
+        </div>
+      </div>
+
+      <!-- GAME OVER -->
+      <div class="overlay" id="ovOver">
+        <div class="panel">
+          <h1 style="color:var(--bad)">💥 شکست</h1>
+          <p id="overText">قلعه‌ت سقوط کرد...</p>
+          <button class="btn" id="btnRetry">تلاش دوباره 🔄</button>
+          <button class="btn alt" id="btnMenu">منوی اصلی</button>
+        </div>
+      </div>
+
+      <!-- WIN -->
+      <div class="overlay" id="ovWin">
+        <div class="panel">
+          <h1>🏆 فتح شد!</h1>
+          <p id="winText">تمام موج‌ها رو شکستی و قلعه دشمن رو گرفتی!</p>
+          <button class="btn" id="btnWinAgain">بازی دوباره ▶</button>
+          <button class="btn alt" id="btnWinMenu">منوی اصلی</button>
+        </div>
+      </div>
+
+      <!-- PAUSE -->
+      <div class="overlay" id="ovPause">
+        <div class="panel">
+          <h2>⏸ توقف</h2>
+          <button class="btn" id="btnResume">ادامه ▶</button>
+          <button class="btn alt" id="btnQuit">خروج به منو</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD TRAY -->
+    <div id="tray"></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
