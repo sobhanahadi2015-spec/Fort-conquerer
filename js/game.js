@@ -47,6 +47,29 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1400);
   }
 
+  // ---------- Fantasy Realms sprite assets (isolated rendering layer) ----------
+  // Presentation only: PNG battle sprites replace the procedural circle
+  // drawing when the image is loaded. If an image is missing/unloaded the
+  // original procedural drawing below is used unchanged, so gameplay,
+  // spawning, combat maths and the two-card merge are never affected.
+  // Anchor convention: bottom-center of each PNG = ground contact point;
+  // sprites face RIGHT and are flipped horizontally for enemies.
+  const SPRITE_DEFS = {
+    slime:  { src: 'assets/characters/mini_monsters/slime_base.png', hMul: 3.1 },
+    wolf:   { src: 'assets/characters/animals/wolf_base.png', wMul: 5.4 },
+    goblin: { src: 'assets/characters/infantry/mushroom_warrior_base.png', hMul: 3.0 },
+    ogre:   { src: 'assets/characters/infantry/shadow_knight_base.png', hMul: 3.3 },
+    // bat / dragon / hybrids: designed in the next roster round -> fallback art
+  };
+  const spriteCache = {};
+  Object.keys(SPRITE_DEFS).forEach((k) => {
+    const im = new Image();
+    im.src = SPRITE_DEFS[k].src;
+    spriteCache[k] = im;
+  });
+  const battlefieldImg = new Image();
+  battlefieldImg.src = 'assets/environments/battlefield/battlefield_meadow_16x9.png';
+
   // ---------- geometry ----------
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -85,6 +108,12 @@
     };
   }
   function cardColor(card) { return card.hybrid ? card.color : SPECIES[card.species].color; }
+  function cardArtHTML(card, cls) {
+    const def = !card.hybrid && SPRITE_DEFS[card.species];
+    return def
+      ? '<img class="' + cls + '" src="' + def.src + '" alt="">'
+      : '<div class="dot" style="background:' + cardColor(card) + '"></div>';
+  }
 
   function renderTray() {
     const wrap = $('tray'); wrap.innerHTML = '';
@@ -93,7 +122,7 @@
       const div = document.createElement('div');
       div.className = 'card' + (selectedTray === i ? ' sel' : '');
       div.innerHTML =
-        '<div class="dot" style="background:' + cardColor(card) + '"></div>' +
+        cardArtHTML(card, 'art') +
         '<div class="nm">' + card.name + '</div>' +
         '<div class="stars">' + '★'.repeat(card.tier) + '</div>' +
         '<div class="ct">⚡' + st.cost + '</div>';
@@ -114,7 +143,7 @@
       const div = document.createElement('div');
       div.className = 'labcard' + (labSel === idx ? ' sel' : '');
       div.innerHTML =
-        '<div class="dot" style="background:' + cardColor(card) + '"></div>' +
+        cardArtHTML(card, 'art') +
         '<div class="nm">' + card.name + '</div>' +
         '<div class="stars">' + '★'.repeat(card.tier) + '</div>' +
         '<div class="mini">❤' + st.hp + ' ⚔' + st.atk + '</div>' +
@@ -337,6 +366,17 @@
     for (const e of entities) drawCreature(e);
   }
   function drawBackground() {
+    // Fantasy Realms battlefield backdrop (cover-cropped, anchored to the
+    // bottom so the painted ground line stays near the lowest lane).
+    // Falls through to the original lane stripes until the image exists.
+    if (battlefieldImg.complete && battlefieldImg.naturalWidth > 0) {
+      const iw = battlefieldImg.naturalWidth, ih = battlefieldImg.naturalHeight;
+      const sc = Math.max(W / iw, H / ih);
+      const dw = iw * sc, dh = ih * sc;
+      ctx.drawImage(battlefieldImg, (W - dw) / 2, H - dh, dw, dh);
+      ctx.fillStyle = 'rgba(8,12,24,0.18)';
+      ctx.fillRect(0, 0, W, H);
+    }
     for (let i = 0; i < 3; i++) {
       const y = layout.top + i * layout.laneH;
       ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.14)';
@@ -378,7 +418,44 @@
     ctx.fillStyle = player ? '#5b8def' : '#ff5a5a';
     ctx.fillRect(x, fy, w * frac, 6);
   }
+  function drawSpriteCreature(e, def, img) {
+    const groundY = e.y + e.r * 0.92;
+    const asp = img.naturalWidth / img.naturalHeight;
+    let dw, dh;
+    if (def.wMul) { dw = e.r * def.wMul; dh = dw / asp; }
+    else { dh = e.r * def.hMul; dw = dh * asp; }
+    // subtle travel bob (position-derived; no fake animation frames)
+    const bob = e.engaged ? 0 : Math.sin(e.x * 0.12) * Math.min(2, dh * 0.03);
+    ctx.save();
+    ctx.globalAlpha = 0.28; ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.ellipse(e.x, groundY + 2, dw * 0.32, Math.max(3, dh * 0.07), 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+    if (e.facing < 0) { ctx.translate(e.x, 0); ctx.scale(-1, 1); ctx.translate(-e.x, 0); }
+    if (e.hitFlash > 0) { try { ctx.filter = 'brightness(1.9) saturate(1.15)'; } catch (err) { /* older canvas */ } }
+    ctx.drawImage(img, e.x - dw / 2, groundY - dh + bob, dw, dh);
+    ctx.restore();
+    const topY = groundY - dh + bob;
+    if (e.tier > 1 && !e.boss) {
+      ctx.fillStyle = '#ffcc4d';
+      for (let k = 0; k < e.tier; k++) { ctx.beginPath(); ctx.arc(e.x - e.r * 0.3 + k * e.r * 0.3, topY - 14, e.r * 0.08, 0, 7); ctx.fill(); }
+    }
+    if (e.boss) { ctx.fillStyle = '#ffcc4d'; ctx.fillRect(e.x - e.r * 0.4, topY - 16, e.r * 0.8, e.r * 0.18); }
+    const w = Math.max(e.r * 2, dw * 0.55), hpx = e.x - w / 2, hpy = topY - 8;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(hpx, hpy, w, 4);
+    const frac = Math.max(0, e.hp / e.maxHp);
+    ctx.fillStyle = e.side === 'player' ? '#5fd86b' : '#ff5a5a';
+    ctx.fillRect(hpx, hpy, w * frac, 4);
+  }
+
   function drawCreature(e) {
+    // Fantasy Realms PNG sprite path (see SPRITE_DEFS). Falls back to the
+    // original procedural drawing below when no sprite is loaded.
+    const sDef = !e.hybrid && SPRITE_DEFS[e.species];
+    const sImg = sDef && spriteCache[e.species];
+    if (sImg && sImg.complete && sImg.naturalWidth > 0) {
+      drawSpriteCreature(e, sDef, sImg);
+      return;
+    }
     const x = e.x, y = e.y, r = e.r;
     ctx.save();
     ctx.globalAlpha = 0.25; ctx.fillStyle = '#000';

@@ -1,9 +1,14 @@
 /* Service worker – caches the game so it works fully offline & is installable. */
-const CACHE = 'fort-conquer-v1';
+const CACHE = 'fort-conquer-v2';
 const ASSETS = [
   '.', 'index.html', 'css/style.css',
   'js/config.js', 'js/audio.js', 'js/game.js',
-  'icon-192.png', 'icon-512.png', 'manifest.json'
+  'icon-192.png', 'icon-512.png', 'manifest.json',
+  // Fantasy Realms prototype sprites (battlefield added when generated)
+  'assets/characters/mini_monsters/slime_base.png',
+  'assets/characters/infantry/mushroom_warrior_base.png',
+  'assets/characters/infantry/shadow_knight_base.png',
+  'assets/characters/animals/wolf_base.png'
 ];
 
 self.addEventListener('install', (e) => {
