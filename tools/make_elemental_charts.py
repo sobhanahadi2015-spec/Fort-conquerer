@@ -22,6 +22,8 @@ CREATURES = [
     ("MORI - Mushroom Warrior", "assets/characters/infantry", "mushroom"),
     ("KAELVOR - Shadow Knight", "assets/characters/infantry", "shadow_knight"),
     ("SILVANE - Wolf", "assets/characters/animals", "wolf"),
+    ("ASTRAK - Giant Robot", "assets/characters/infantry/robots", "giant_robot"),
+    ("GORVAN - Minotaur", "assets/characters/infantry/minotaurs", "minotaur"),
 ]
 
 

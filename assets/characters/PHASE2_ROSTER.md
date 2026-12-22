@@ -10,6 +10,7 @@ Base form = neutral design reference (not a 7th element). Naming: `<creature>_<e
 
 ## ✅ Complete (base + all 7 elements)
 - **Kaelvor shadow knight** — `infantry/shadow_knight_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`
+- **Astrak giant robot** — `infantry/robots/giant_robot_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png` ✅ 7/7
   (legacy `mushroom_nature.png` / `mushroom_shadow.png` are archived non-playable art)
 
 ## ⏳ New categories (base concept done, battle + 7 forms next)
@@ -23,9 +24,10 @@ Concept art exists in `assets/concept_art/` (three-quarter, white background):
 Side-view battle bases are DONE for all six above (transparent PNG, ground-aligned):
 `giant_robot_base.png` (640h), `minotaur_base.png` (640h), `orc_base.png`, `ninja_base.png`,
 `elven_mage_base.png`, `human_mage_base.png` (512h). QA sheet: `docs/new_roster_bases_qa.png`.
-Next: 7 elemental forms for each new creature, one category per round.
-- Animals: giant crab — concept DONE (`giant_crab_base_concept.png`, crystal-shell colossus);
-  side-view battle base next round (prefix: `giant_crab`)
+Elemental forms progress: giant robot ✅ 7/7; minotaur 🔄 hydro+electro done (2/7:
+`minotaur_hydro.png`, `minotaur_electro.png`), pyro/cryo/geo/light/anemo next round.
+- Animals: giant crab — concept + side-view battle base DONE
+  (`animals/giant_crabs/giant_crab_base.png`, 1024×616); 7 forms next rounds (prefix: `giant_crab`)
 
 ## ⏳ Effects library (separate from sprites) — 5/35 done
 - Done: `hydro_projectile`, `pyro_impact`, `anemo_projectile`, `electro_impact`, `cryo_projectile`

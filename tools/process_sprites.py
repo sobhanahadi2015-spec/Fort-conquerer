@@ -123,6 +123,27 @@ JOBS = [
      "assets/characters/mages/elven/elven_mage_base.png", 512),
     ("assets/characters/mages/human/human_mage_base_battle_raw.png",
      "assets/characters/mages/human/human_mage_base.png", 512),
+    # --- Phase 2: crab base + robot 7 elements + minotaur (first 2) ---
+    ("assets/characters/animals/giant_crabs/giant_crab_base_battle_raw.png",
+     "assets/characters/animals/giant_crabs/giant_crab_base.png", -1024),
+    ("assets/characters/infantry/robots/giant_robot_hydro_battle_raw.png",
+     "assets/characters/infantry/robots/giant_robot_hydro.png", 640),
+    ("assets/characters/infantry/robots/giant_robot_electro_battle_raw.png",
+     "assets/characters/infantry/robots/giant_robot_electro.png", 640),
+    ("assets/characters/infantry/robots/giant_robot_pyro_battle_raw.png",
+     "assets/characters/infantry/robots/giant_robot_pyro.png", 640),
+    ("assets/characters/infantry/robots/giant_robot_cryo_battle_raw.png",
+     "assets/characters/infantry/robots/giant_robot_cryo.png", 640),
+    ("assets/characters/infantry/robots/giant_robot_geo_battle_raw.png",
+     "assets/characters/infantry/robots/giant_robot_geo.png", 640),
+    ("assets/characters/infantry/robots/giant_robot_light_battle_raw.png",
+     "assets/characters/infantry/robots/giant_robot_light.png", 640),
+    ("assets/characters/infantry/robots/giant_robot_anemo_battle_raw.png",
+     "assets/characters/infantry/robots/giant_robot_anemo.png", 640),
+    ("assets/characters/infantry/minotaurs/minotaur_hydro_battle_raw.png",
+     "assets/characters/infantry/minotaurs/minotaur_hydro.png", 640),
+    ("assets/characters/infantry/minotaurs/minotaur_electro_battle_raw.png",
+     "assets/characters/infantry/minotaurs/minotaur_electro.png", 640),
 ]
 
 BG_MIN = 240  # a pixel counts as background if ALL channels exceed this
