@@ -1,6 +1,6 @@
 # Elemental Effects Library (Phase 2)
 
-Six playable elements only: `hydro/ electro/ pyro/ cryo/ geo/ light/`
+Seven playable elements only: `hydro/ electro/ pyro/ cryo/ geo/ light/ anemo/`
 Reusable effect sprites, **separate from character bodies** (never baked in).
 
 Per element (naming): `<element>_idle_aura.png`, `<element>_attack.png`,
@@ -11,4 +11,4 @@ with luminance-keyed alpha; in-game drawn with additive (`lighter`) blending.
 
 Status:
 - ✅ `hydro/hydro_projectile.png`, `pyro/pyro_impact.png` (proven technique)
-- ⏳ remaining 28 effect files in upcoming generation rounds
+- ⏳ remaining 33 effect files in upcoming generation rounds (7 elements x 5 types = 35 total)

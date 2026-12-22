@@ -80,6 +80,27 @@ JOBS = [
      "assets/characters/animals/wolf_fire.png", -1024),
     ("assets/characters/animals/wolf_ice_battle_raw.png",
      "assets/characters/animals/wolf_ice.png", -1024),
+    # --- Phase 2 revision: ANEMO (7th element) + mushroom canonical set ---
+    ("assets/characters/mini_monsters/slime_anemo_battle_raw.png",
+     "assets/characters/mini_monsters/slime_anemo.png", 512),
+    ("assets/characters/infantry/mushroom_hydro_battle_raw.png",
+     "assets/characters/infantry/mushroom_hydro.png", 512),
+    ("assets/characters/infantry/mushroom_electro_battle_raw.png",
+     "assets/characters/infantry/mushroom_electro.png", 512),
+    ("assets/characters/infantry/mushroom_pyro_battle_raw.png",
+     "assets/characters/infantry/mushroom_pyro.png", 512),
+    ("assets/characters/infantry/mushroom_cryo_battle_raw.png",
+     "assets/characters/infantry/mushroom_cryo.png", 512),
+    ("assets/characters/infantry/mushroom_geo_battle_raw.png",
+     "assets/characters/infantry/mushroom_geo.png", 512),
+    ("assets/characters/infantry/mushroom_light_battle_raw.png",
+     "assets/characters/infantry/mushroom_light.png", 512),
+    ("assets/characters/infantry/mushroom_anemo_battle_raw.png",
+     "assets/characters/infantry/mushroom_anemo.png", 512),
+    ("assets/characters/infantry/shadow_knight_anemo_battle_raw.png",
+     "assets/characters/infantry/shadow_knight_anemo.png", 640),
+    ("assets/characters/animals/wolf_anemo_battle_raw.png",
+     "assets/characters/animals/wolf_anemo.png", -1024),
 ]
 
 BG_MIN = 240  # a pixel counts as background if ALL channels exceed this

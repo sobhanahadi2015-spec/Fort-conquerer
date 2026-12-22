@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Phase 2 elemental charts: one 3x2 chart per approved prototype creature
-showing its six canonical elemental forms (HYDRO/ELECTRO/PYRO/CRYO/GEO/LIGHT).
+showing its seven canonical elemental forms (HYDRO/ELECTRO/PYRO/CRYO/GEO/LIGHT/ANEMO).
 Missing forms (next generation rounds) are shown as explicit PENDING boxes
 - never as placeholder artwork. Legacy prototype names map to canonical
 ones here (fire->pyro, ice->cryo, lightning->electro)."""
@@ -11,10 +11,11 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-ELEMENTS = ["HYDRO", "ELECTRO", "PYRO", "CRYO", "GEO", "LIGHT"]
+ELEMENTS = ["HYDRO", "ELECTRO", "PYRO", "CRYO", "GEO", "LIGHT", "ANEMO"]
 EL_COLOR = {
     "HYDRO": (46, 155, 255), "ELECTRO": (155, 77, 255), "PYRO": (255, 106, 42),
     "CRYO": (143, 227, 255), "GEO": (255, 193, 77), "LIGHT": (255, 233, 168),
+    "ANEMO": (45, 212, 191),
 }
 CREATURES = [
     ("GEL LUMI - Slime", "assets/characters/mini_monsters", "slime"),
@@ -29,11 +30,11 @@ def font(sz, bold=False):
 
 
 def make_chart(title, folder, prefix):
-    W, H = 1500, 1080
+    W, H = 1500, 1520
     s = Image.new("RGB", (W, H), (18, 22, 38))
     d = ImageDraw.Draw(s)
     d.text((40, 26), title, fill=(255, 204, 77), font=font(44, True))
-    d.text((40, 86), "Six-element forms - same identity, real material transformation (base form is the neutral reference)",
+    d.text((40, 86), "Seven-element forms - same identity, real material transformation (base form is the neutral reference)",
            fill=(170, 180, 210), font=font(22))
     cw, ch = 460, 420
     for i, el in enumerate(ELEMENTS):
@@ -57,7 +58,7 @@ def make_chart(title, folder, prefix):
     out = os.path.join(ROOT, "assets/character_sheets", f"{prefix}_elemental_chart.png")
     s.save(out)
     done = sum(os.path.exists(os.path.join(ROOT, folder, f"{prefix}_{el.lower()}.png")) for el in ELEMENTS)
-    print(f"OK {out}  ({done}/6 elements)")
+    print(f"OK {out}  ({done}/7 elements)")
 
 
 for t, f, p in CREATURES:

@@ -46,16 +46,17 @@ window.ENEMY_FORT_HP = function (wave, isBoss) {
 window.ENEMY_TIER = function (wave) { return Math.min(3, 1 + Math.floor((wave - 1) / 5)); };
 
 // Fantasy Realms Phase 2: canonical six-element sprite registry (data only).
-// Elements: HYDRO, ELECTRO, PYRO, CRYO, GEO, LIGHT. Base form = neutral ref.
+// Elements: HYDRO, ELECTRO, PYRO, CRYO, GEO, LIGHT, ANEMO. Base form = neutral ref.
 // Elemental forms are produced per creature; gameplay currently renders the
 // approved base forms (see SPRITE_DEFS in game.js). No merge/combat logic
 // consumes this table yet - it is the asset foundation for the element phase.
 // Missing entries = forms scheduled in upcoming generation rounds.
 window.ELEMENT_SPRITES = {
-  slime: { hydro: 'assets/characters/mini_monsters/slime_hydro.png', electro: 'assets/characters/mini_monsters/slime_electro.png', pyro: 'assets/characters/mini_monsters/slime_pyro.png', cryo: 'assets/characters/mini_monsters/slime_cryo.png', geo: 'assets/characters/mini_monsters/slime_geo.png', light: 'assets/characters/mini_monsters/slime_light.png' },
-  wolf: { hydro: 'assets/characters/animals/wolf_hydro.png', electro: 'assets/characters/animals/wolf_electro.png', pyro: 'assets/characters/animals/wolf_pyro.png', cryo: 'assets/characters/animals/wolf_cryo.png', geo: 'assets/characters/animals/wolf_geo.png', light: 'assets/characters/animals/wolf_light.png' },
-  shadow_knight: { electro: 'assets/characters/infantry/shadow_knight_electro.png', light: 'assets/characters/infantry/shadow_knight_light.png' },
-  // mushroom: 6 forms in next round (legacy mushroom_nature/shadow are archived, non-playable)
+  slime: { hydro: 'assets/characters/mini_monsters/slime_hydro.png', electro: 'assets/characters/mini_monsters/slime_electro.png', pyro: 'assets/characters/mini_monsters/slime_pyro.png', cryo: 'assets/characters/mini_monsters/slime_cryo.png', geo: 'assets/characters/mini_monsters/slime_geo.png', light: 'assets/characters/mini_monsters/slime_light.png', anemo: 'assets/characters/mini_monsters/slime_anemo.png' },
+  wolf: { hydro: 'assets/characters/animals/wolf_hydro.png', electro: 'assets/characters/animals/wolf_electro.png', pyro: 'assets/characters/animals/wolf_pyro.png', cryo: 'assets/characters/animals/wolf_cryo.png', geo: 'assets/characters/animals/wolf_geo.png', light: 'assets/characters/animals/wolf_light.png', anemo: 'assets/characters/animals/wolf_anemo.png' },
+  shadow_knight: { electro: 'assets/characters/infantry/shadow_knight_electro.png', light: 'assets/characters/infantry/shadow_knight_light.png', anemo: 'assets/characters/infantry/shadow_knight_anemo.png' },
+  mushroom: { hydro: 'assets/characters/infantry/mushroom_hydro.png', electro: 'assets/characters/infantry/mushroom_electro.png', pyro: 'assets/characters/infantry/mushroom_pyro.png', cryo: 'assets/characters/infantry/mushroom_cryo.png', geo: 'assets/characters/infantry/mushroom_geo.png', light: 'assets/characters/infantry/mushroom_light.png', anemo: 'assets/characters/infantry/mushroom_anemo.png' },
+  // legacy mushroom_nature/shadow are archived, non-playable
 };
 
 // friendly helpers
