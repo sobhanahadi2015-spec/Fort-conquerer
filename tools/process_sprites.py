@@ -110,6 +110,19 @@ JOBS = [
      "assets/characters/infantry/shadow_knight_cryo.png", 640),
     ("assets/characters/infantry/shadow_knight_geo_battle_raw.png",
      "assets/characters/infantry/shadow_knight_geo.png", 640),
+    # --- Phase 2 new-category base battle sprites ---
+    ("assets/characters/infantry/robots/giant_robot_base_battle_raw.png",
+     "assets/characters/infantry/robots/giant_robot_base.png", 640),
+    ("assets/characters/infantry/minotaurs/minotaur_base_battle_raw.png",
+     "assets/characters/infantry/minotaurs/minotaur_base.png", 640),
+    ("assets/characters/infantry/orcs/orc_base_battle_raw.png",
+     "assets/characters/infantry/orcs/orc_base.png", 512),
+    ("assets/characters/infantry/ninjas/ninja_base_battle_raw.png",
+     "assets/characters/infantry/ninjas/ninja_base.png", 512),
+    ("assets/characters/mages/elven/elven_mage_base_battle_raw.png",
+     "assets/characters/mages/elven/elven_mage_base.png", 512),
+    ("assets/characters/mages/human/human_mage_base_battle_raw.png",
+     "assets/characters/mages/human/human_mage_base.png", 512),
 ]
 
 BG_MIN = 240  # a pixel counts as background if ALL channels exceed this
@@ -178,6 +191,40 @@ def key_out_white(img: Image.Image) -> Image.Image:
     return out
 
 
+
+def remove_enclosed_white_pockets(rgba: Image.Image, min_px: int) -> Image.Image:
+    """Remove large near-white background pockets fully enclosed by the
+    character (e.g. between a giant robot's legs above its ground slab),
+    which border flood-fill cannot reach. Only applied to the robot job:
+    components must be large and must NOT touch any transparent pixel,
+    so genuine white highlights on the silhouette edge are preserved."""
+    w, h = rgba.size
+    px = rgba.load()
+    white = [[px[x, y][3] > 0 and px[x, y][0] > 243 and px[x, y][1] > 243 and px[x, y][2] > 243
+              for x in range(w)] for y in range(h)]
+    seen = [[False] * w for _ in range(h)]
+    for yy in range(h):
+        for xx in range(w):
+            if white[yy][xx] and not seen[yy][xx]:
+                comp = []
+                dq = deque([(xx, yy)])
+                seen[yy][xx] = True
+                touches_transparent = False
+                while dq:
+                    x, y = dq.popleft()
+                    comp.append((x, y))
+                    for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                        if 0 <= nx < w and 0 <= ny < h:
+                            if px[nx, ny][3] == 0:
+                                touches_transparent = True
+                            elif white[ny][nx] and not seen[ny][nx]:
+                                seen[ny][nx] = True
+                                dq.append((nx, ny))
+                if not touches_transparent and len(comp) > min_px:
+                    for x, y in comp:
+                        px[x, y] = (255, 255, 255, 0)
+    return rgba
+
 def dense_bbox(rgba: Image.Image):
     """Bounding box of *dense* alpha: ignores isolated noise specks
     (single stray pixels in the generated background). A row/column
@@ -206,6 +253,8 @@ def export_one(raw_rel, out_rel, target):
         return False
     img = Image.open(raw)
     rgba = key_out_white(img)
+    if 'giant_robot' in out_rel:  # enclosed leg pocket (see helper)
+        rgba = remove_enclosed_white_pockets(rgba, int(rgba.width * rgba.height * 0.005))
     # NOTE: RGBA getbbox() counts RGB!=0 even where alpha==0, so the
     # bounding box must come from the (dense) alpha channel.
     bbox = dense_bbox(rgba)

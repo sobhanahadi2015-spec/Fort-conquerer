@@ -20,12 +20,17 @@ Concept art exists in `assets/concept_art/` (three-quarter, white background):
 - `ninja_base_concept.png` — Kage, tanto ninja (prefix: `ninja`)
 - `elven_mage_base_concept.png` — Elara, crystal-staff elf mage (prefix: `elven_mage`)
 - `human_mage_base_concept.png` — Osric, orb-staff human wizard (prefix: `human_mage`)
-Next: side-view battle base for each (from its concept), then 7 elemental forms each.
-- Animals: giant crabs (concept next round, prefix: `giant_crab`)
+Side-view battle bases are DONE for all six above (transparent PNG, ground-aligned):
+`giant_robot_base.png` (640h), `minotaur_base.png` (640h), `orc_base.png`, `ninja_base.png`,
+`elven_mage_base.png`, `human_mage_base.png` (512h). QA sheet: `docs/new_roster_bases_qa.png`.
+Next: 7 elemental forms for each new creature, one category per round.
+- Animals: giant crab — concept DONE (`giant_crab_base_concept.png`, crystal-shell colossus);
+  side-view battle base next round (prefix: `giant_crab`)
 
-## ⏳ Effects library (separate from sprites)
-- Done: `effects/hydro/hydro_projectile.png`, `effects/pyro/pyro_impact.png`
-- Remaining 33 files: 7 elements × (idle_aura, attack, projectile, impact, special), minus 2 done
+## ⏳ Effects library (separate from sprites) — 5/35 done
+- Done: `hydro_projectile`, `pyro_impact`, `anemo_projectile`, `electro_impact`, `cryo_projectile`
+- Remaining 30 files: the other element/type combinations (7×5 matrix)
+- Exporter: `python3 tools/process_effects.py` (black-bg additive technique)
 
 Legacy prototype filenames (`*_fire`, `*_ice`, `*_lightning`) are preserved
 untouched; canonical Phase-2 files (`*_pyro`, `*_cryo`, `*_electro`) are
