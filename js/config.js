@@ -45,6 +45,19 @@ window.ENEMY_FORT_HP = function (wave, isBoss) {
 };
 window.ENEMY_TIER = function (wave) { return Math.min(3, 1 + Math.floor((wave - 1) / 5)); };
 
+// Fantasy Realms Phase 2: canonical six-element sprite registry (data only).
+// Elements: HYDRO, ELECTRO, PYRO, CRYO, GEO, LIGHT. Base form = neutral ref.
+// Elemental forms are produced per creature; gameplay currently renders the
+// approved base forms (see SPRITE_DEFS in game.js). No merge/combat logic
+// consumes this table yet - it is the asset foundation for the element phase.
+// Missing entries = forms scheduled in upcoming generation rounds.
+window.ELEMENT_SPRITES = {
+  slime: { hydro: 'assets/characters/mini_monsters/slime_hydro.png', electro: 'assets/characters/mini_monsters/slime_electro.png', pyro: 'assets/characters/mini_monsters/slime_pyro.png', cryo: 'assets/characters/mini_monsters/slime_cryo.png', geo: 'assets/characters/mini_monsters/slime_geo.png', light: 'assets/characters/mini_monsters/slime_light.png' },
+  wolf: { hydro: 'assets/characters/animals/wolf_hydro.png', electro: 'assets/characters/animals/wolf_electro.png', pyro: 'assets/characters/animals/wolf_pyro.png', cryo: 'assets/characters/animals/wolf_cryo.png', geo: 'assets/characters/animals/wolf_geo.png', light: 'assets/characters/animals/wolf_light.png' },
+  shadow_knight: { electro: 'assets/characters/infantry/shadow_knight_electro.png', light: 'assets/characters/infantry/shadow_knight_light.png' },
+  // mushroom: 6 forms in next round (legacy mushroom_nature/shadow are archived, non-playable)
+};
+
 // friendly helpers
 window.clamp = function (v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; };
 window.rand = function (a, b) { return a + Math.random() * (b - a); };
