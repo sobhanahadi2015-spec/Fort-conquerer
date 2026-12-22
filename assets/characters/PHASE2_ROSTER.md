@@ -8,14 +8,20 @@ Base form = neutral design reference (not a 7th element). Naming: `<creature>_<e
 - **Silvane wolf** — `animals/wolf_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`
 - **Mori mushroom warrior** — `infantry/mushroom_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`
 
-## 🔄 Partial
-- **Kaelvor shadow knight** — base + electro + light + anemo done (3/7); hydro/pyro/cryo/geo next round
+## ✅ Complete (base + all 7 elements)
+- **Kaelvor shadow knight** — `infantry/shadow_knight_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`
   (legacy `mushroom_nature.png` / `mushroom_shadow.png` are archived non-playable art)
 
-## ⏳ New categories (base concept + battle next, then 6 forms each)
-- Infantry: giant iron robots, giant elemental knights, minotaurs, orcs, ninjas
-- Mages: elven mages, human mages (elemental clothing/staff/spell identity)
-- Animals: giant crabs
+## ⏳ New categories (base concept done, battle + 7 forms next)
+Concept art exists in `assets/concept_art/` (three-quarter, white background):
+- `giant_robot_base_concept.png` — Astrak, furnace-core iron giant (prefix: `giant_robot`)
+- `minotaur_base_concept.png` — Gorvan, greataxe minotaur (prefix: `minotaur`)
+- `orc_base_concept.png` — Dragosh, cleaver orc brute (prefix: `orc`)
+- `ninja_base_concept.png` — Kage, tanto ninja (prefix: `ninja`)
+- `elven_mage_base_concept.png` — Elara, crystal-staff elf mage (prefix: `elven_mage`)
+- `human_mage_base_concept.png` — Osric, orb-staff human wizard (prefix: `human_mage`)
+Next: side-view battle base for each (from its concept), then 7 elemental forms each.
+- Animals: giant crabs (concept next round, prefix: `giant_crab`)
 
 ## ⏳ Effects library (separate from sprites)
 - Done: `effects/hydro/hydro_projectile.png`, `effects/pyro/pyro_impact.png`

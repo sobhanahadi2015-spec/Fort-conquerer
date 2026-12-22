@@ -101,6 +101,15 @@ JOBS = [
      "assets/characters/infantry/shadow_knight_anemo.png", 640),
     ("assets/characters/animals/wolf_anemo_battle_raw.png",
      "assets/characters/animals/wolf_anemo.png", -1024),
+    # --- Phase 2: knight completion (hydro/pyro/cryo/geo) ---
+    ("assets/characters/infantry/shadow_knight_hydro_battle_raw.png",
+     "assets/characters/infantry/shadow_knight_hydro.png", 640),
+    ("assets/characters/infantry/shadow_knight_pyro_battle_raw.png",
+     "assets/characters/infantry/shadow_knight_pyro.png", 640),
+    ("assets/characters/infantry/shadow_knight_cryo_battle_raw.png",
+     "assets/characters/infantry/shadow_knight_cryo.png", 640),
+    ("assets/characters/infantry/shadow_knight_geo_battle_raw.png",
+     "assets/characters/infantry/shadow_knight_geo.png", 640),
 ]
 
 BG_MIN = 240  # a pixel counts as background if ALL channels exceed this
