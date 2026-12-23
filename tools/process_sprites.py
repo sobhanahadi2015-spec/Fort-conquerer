@@ -144,6 +144,25 @@ JOBS = [
      "assets/characters/infantry/minotaurs/minotaur_hydro.png", 640),
     ("assets/characters/infantry/minotaurs/minotaur_electro_battle_raw.png",
      "assets/characters/infantry/minotaurs/minotaur_electro.png", 640),
+    # --- Phase 2: minotaur completion + giant crab first 4 elements ---
+    ("assets/characters/infantry/minotaurs/minotaur_pyro_battle_raw.png",
+     "assets/characters/infantry/minotaurs/minotaur_pyro.png", 640),
+    ("assets/characters/infantry/minotaurs/minotaur_cryo_battle_raw.png",
+     "assets/characters/infantry/minotaurs/minotaur_cryo.png", 640),
+    ("assets/characters/infantry/minotaurs/minotaur_geo_battle_raw.png",
+     "assets/characters/infantry/minotaurs/minotaur_geo.png", 640),
+    ("assets/characters/infantry/minotaurs/minotaur_light_battle_raw.png",
+     "assets/characters/infantry/minotaurs/minotaur_light.png", 640),
+    ("assets/characters/infantry/minotaurs/minotaur_anemo_battle_raw.png",
+     "assets/characters/infantry/minotaurs/minotaur_anemo.png", 640),
+    ("assets/characters/animals/giant_crabs/giant_crab_hydro_battle_raw.png",
+     "assets/characters/animals/giant_crabs/giant_crab_hydro.png", -1024),
+    ("assets/characters/animals/giant_crabs/giant_crab_electro_battle_raw.png",
+     "assets/characters/animals/giant_crabs/giant_crab_electro.png", -1024),
+    ("assets/characters/animals/giant_crabs/giant_crab_pyro_battle_raw.png",
+     "assets/characters/animals/giant_crabs/giant_crab_pyro.png", -1024),
+    ("assets/characters/animals/giant_crabs/giant_crab_cryo_battle_raw.png",
+     "assets/characters/animals/giant_crabs/giant_crab_cryo.png", -1024),
 ]
 
 BG_MIN = 240  # a pixel counts as background if ALL channels exceed this

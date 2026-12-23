@@ -24,6 +24,7 @@ CREATURES = [
     ("SILVANE - Wolf", "assets/characters/animals", "wolf"),
     ("ASTRAK - Giant Robot", "assets/characters/infantry/robots", "giant_robot"),
     ("GORVAN - Minotaur", "assets/characters/infantry/minotaurs", "minotaur"),
+    ("Giant Crab", "assets/characters/animals/giant_crabs", "giant_crab"),
 ]
 
 
