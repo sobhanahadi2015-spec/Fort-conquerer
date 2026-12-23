@@ -28,6 +28,7 @@ CREATURES = [
     ("DRAGOSH - Orc", "assets/characters/infantry/orcs", "orc"),
     ("KAGE - Ninja", "assets/characters/infantry/ninjas", "ninja"),
     ("ELARA - Elven Mage", "assets/characters/mages/elven", "elven_mage"),
+    ("OSRIC - Human Mage", "assets/characters/mages/human", "human_mage"),
 ]
 
 
