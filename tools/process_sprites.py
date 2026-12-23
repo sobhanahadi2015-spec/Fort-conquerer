@@ -314,6 +314,10 @@ def export_one(raw_rel, out_rel, target):
     if scale < 1.0:
         new_size = (max(1, round(rgba.width * scale)), max(1, round(rgba.height * scale)))
         rgba = rgba.resize(new_size, Image.LANCZOS)
+    if 'minotaur' in out_rel:
+        # The generated minotaur battle pose faces LEFT; project convention
+        # is facing RIGHT (game flips for enemies), so mirror the export.
+        rgba = rgba.transpose(Image.FLIP_LEFT_RIGHT)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     rgba.save(out, optimize=True)
     kb = os.path.getsize(out) // 1024
