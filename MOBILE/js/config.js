@@ -2,12 +2,17 @@
  * Plain globals (no ES modules) so the game also runs from file://.
  */
 window.SPECIES = {
-  slime:  { name: 'اسلایم', cost: 2, hp: 44,  atk: 9,  speed: 54,  range: 18, r: 14, color: '#7ed957' },
-  wolf:   { name: 'گرگ',    cost: 3, hp: 60,  atk: 13, speed: 98,  range: 18, r: 14, color: '#cfcfcf' },
-  bat:    { name: 'خفاش',  cost: 3, hp: 38,  atk: 11, speed: 120, range: 16, r: 12, color: '#9b6dff' },
-  goblin: { name: 'گوبلین', cost: 4, hp: 100, atk: 17, speed: 68,  range: 20, r: 16, color: '#4caf50' },
-  ogre:   { name: 'اُگر',   cost: 5, hp: 180, atk: 24, speed: 45,  range: 22, r: 21, color: '#5b8def' },
-  dragon: { name: 'اژدها',  cost: 6, hp: 130, atk: 32, speed: 88,  range: 24, r: 18, color: '#ff5a5a' },
+  slime:         { name: 'اسلایم',       cost: 2, hp: 44,  atk: 9,  speed: 54,  range: 18, r: 14, color: '#7ed957' },
+  wolf:          { name: 'گرگ',          cost: 3, hp: 60,  atk: 13, speed: 98,  range: 18, r: 14, color: '#cfcfcf' },
+  mushroom:      { name: 'قارچ جنگجو',   cost: 4, hp: 100, atk: 17, speed: 68,  range: 20, r: 16, color: '#4caf50' },
+  shadow_knight: { name: 'شوالیه سایه',  cost: 5, hp: 180, atk: 24, speed: 45,  range: 22, r: 21, color: '#5b8def' },
+  ninja:         { name: 'نینجا',        cost: 3, hp: 42,  atk: 12, speed: 118, range: 16, r: 13, color: '#6a7bd8' },
+  orc:           { name: 'اورک',         cost: 4, hp: 108, atk: 19, speed: 64,  range: 20, r: 16, color: '#6aa84f' },
+  giant_crab:    { name: 'خرچنگ غول',    cost: 4, hp: 96,  atk: 15, speed: 60,  range: 20, r: 17, color: '#d96c4f' },
+  minotaur:      { name: 'مینوتور',      cost: 5, hp: 142, atk: 26, speed: 56,  range: 22, r: 19, color: '#c17b4a' },
+  elven_mage:    { name: 'جادوگر الف',   cost: 4, hp: 56,  atk: 17, speed: 74,  range: 20, r: 14, color: '#4fd1c5' },
+  human_mage:    { name: 'جادوگر انسان', cost: 5, hp: 72,  atk: 19, speed: 68,  range: 20, r: 15, color: '#8a6fd6' },
+  giant_robot:   { name: 'ربات غول',     cost: 6, hp: 155, atk: 30, speed: 68,  range: 24, r: 20, color: '#b08968' },
 };
 
 // per-tier stat multiplier (index = tier-1)
@@ -33,10 +38,12 @@ window.GAME_CONFIG = {
 // which enemy species unlock at which wave
 window.ENEMY_UNLOCK = [
   { wave: 1, species: ['slime', 'wolf'] },
-  { wave: 3, species: ['bat'] },
-  { wave: 5, species: ['goblin'] },
-  { wave: 7, species: ['ogre'] },
-  { wave: 9, species: ['dragon'] },
+  { wave: 3, species: ['ninja'] },
+  { wave: 5, species: ['mushroom'] },
+  { wave: 7, species: ['orc', 'shadow_knight'] },
+  { wave: 9, species: ['minotaur'] },
+  { wave: 11, species: ['giant_crab', 'elven_mage'] },
+  { wave: 13, species: ['human_mage', 'giant_robot'] },
 ];
 
 window.ENEMY_BUDGET = function (wave) { return 18 + wave * 11; };

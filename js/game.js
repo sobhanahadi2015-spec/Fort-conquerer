@@ -55,12 +55,17 @@
   // Anchor convention: bottom-center of each PNG = ground contact point;
   // sprites face RIGHT and are flipped horizontally for enemies.
   const SPRITE_DEFS = {
-    slime:  { src: 'assets/characters/mini_monsters/slime_base.png', hMul: 4.2 },
-    wolf:   { src: 'assets/characters/animals/wolf_base.png', wMul: 7.3 },
-    bat:    { src: 'assets/characters/animals/bat_base.png', hMul: 4.6, fly: true },
-    goblin: { src: 'assets/characters/infantry/mushroom_warrior_base.png', hMul: 4.1 },
-    ogre:   { src: 'assets/characters/infantry/shadow_knight_base.png', hMul: 4.5 },
-    dragon: { src: 'assets/characters/animals/dragon_base.png', hMul: 3.6 },
+    slime:         { src: 'assets/characters/mini_monsters/slime_base.png', hMul: 4.2 },
+    mushroom:      { src: 'assets/characters/infantry/mushroom_warrior_base.png', hMul: 4.1 },
+    shadow_knight: { src: 'assets/characters/infantry/shadow_knight_base.png', hMul: 4.5 },
+    wolf:          { src: 'assets/characters/animals/wolf_base.png', wMul: 7.3 },
+    giant_robot:   { src: 'assets/characters/infantry/robots/giant_robot_base.png', hMul: 4.4 },
+    minotaur:      { src: 'assets/characters/infantry/minotaurs/minotaur_base.png', hMul: 4.3 },
+    giant_crab:    { src: 'assets/characters/animals/giant_crabs/giant_crab_base.png', wMul: 7.6 },
+    orc:           { src: 'assets/characters/infantry/orcs/orc_base.png', hMul: 4.2 },
+    ninja:         { src: 'assets/characters/infantry/ninjas/ninja_base.png', hMul: 4.4 },
+    elven_mage:    { src: 'assets/characters/mages/elven/elven_mage_base.png', hMul: 4.3 },
+    human_mage:    { src: 'assets/characters/mages/human/human_mage_base.png', hMul: 4.3 },
     // hybrids: procedural fallback art (mixed creatures have no single sprite)
   };
   const spriteCache = {};
@@ -80,6 +85,8 @@
     let dw, dh;
     if (def.wMul) { dw = e.r * def.wMul; dh = dw / asp; }
     else { dh = e.r * def.hMul; dw = dh * asp; }
+    const maxDh = Math.max(30, layout.laneH ? layout.laneH * 0.95 : 9999);
+    if (dh > maxDh) { dh = maxDh; dw = dh * asp; }
     return { dw: dw, dh: dh };
   }
   function visHalf(e) {
@@ -89,6 +96,10 @@
     return e.r;
   }
   function meleeRange(a, b) { return (visHalf(a) + visHalf(b)) * 0.82; }
+  function spawnDust(e) {
+    if (sparks.length > 160) return;
+    sparks.push({ x: e.x - e.facing * e.r * 0.5 + (Math.random() - 0.5) * e.r, y: e.y + e.r * 0.88, vx: -e.facing * (12 + Math.random() * 22), vy: -8 - Math.random() * 18, life: 0.4, max: 0.4, color: '#cbb590', size: 2.2 + Math.random() * 2.2 });
+  }
   function spawnImpact(x, y, color) {
     for (let i = 0; i < 8; i++) {
       if (sparks.length > 140) break;
@@ -229,7 +240,7 @@
     let budget = ENEMY_BUDGET(w);
     const q = [];
     let t = 0.6;
-    if (isBoss) { q.push({ t: 0.8, species: 'ogre', tier: ENEMY_TIER(w), boss: true }); t = 3.0; budget -= 8; }
+    if (isBoss) { q.push({ t: 0.8, species: 'shadow_knight', tier: ENEMY_TIER(w), boss: true }); t = 3.0; budget -= 8; }
     let guard = 0;
     while (budget > 1 && guard++ < 200) {
       const pool = allowed.filter((sp) => SPECIES[sp].cost <= budget);
@@ -295,7 +306,7 @@
       x, y: layout.laneY[lane], lane,
       hp, maxHp: hp, atk, speed, r, range,
       facing: side === 'player' ? 1 : -1,
-      dead: false, hitFlash: 0, engaged: false,
+      dead: false, hitFlash: 0, engaged: false, spawnT: 0.28, walkPh: Math.random() * 6.28, dustT: 0, atkT: 0, lunge: 0,
     };
   }
   function deploy(card, lane) {
@@ -309,7 +320,7 @@
       tier: card.tier, hybrid: card.hybrid,
       x: layout.playLeft + st.r + 2, y: layout.laneY[lane], lane,
       hp: st.hp, maxHp: st.hp, atk: st.atk, speed: st.speed, r: st.r, range: st.range,
-      facing: 1, dead: false, hitFlash: 0, engaged: false,
+      facing: 1, dead: false, hitFlash: 0, engaged: false, spawnT: 0.28, walkPh: Math.random() * 6.28, dustT: 0, atkT: 0, lunge: 0,
     });
     Sound.deploy();
   }
@@ -347,7 +358,7 @@
   }
 
   function combat(dt) {
-    for (const e of entities) { e.engaged = false; if (e.hitFlash > 0) e.hitFlash -= dt; if (e.lunge > 0) e.lunge = Math.max(0, e.lunge - dt * 2.6); }
+    for (const e of entities) { e.engaged = false; if (e.hitFlash > 0) e.hitFlash -= dt; if (e.lunge > 0) e.lunge = Math.max(0, e.lunge - dt * 2.6); if (e.spawnT > 0) e.spawnT -= dt; }
     let fought = false;
     for (let i = 0; i < entities.length; i++) {
       const a = entities[i]; if (a.dead) continue;
@@ -397,6 +408,8 @@
           continue;
         }
         e.x += e.speed * dt;
+        e.walkPh += dt * e.speed * 0.11; e.dustT -= dt;
+        if (e.dustT <= 0) { e.dustT = 0.17; spawnDust(e); }
         if (e.x > layout.playRight - e.r) e.x = layout.playRight - e.r;
       } else {
         if (playerFort.hp > 0 && e.x <= layout.playLeft + e.r + 2) {
@@ -406,6 +419,8 @@
           continue;
         }
         e.x -= e.speed * dt;
+        e.walkPh += dt * e.speed * 0.11; e.dustT -= dt;
+        if (e.dustT <= 0) { e.dustT = 0.17; spawnDust(e); }
         if (e.x < layout.playLeft + e.r) e.x = layout.playLeft + e.r;
       }
     }
@@ -491,42 +506,53 @@
     const moving = !e.engaged && !e.dead;
     let bobY = 0, tilt = 0, squash = 1;
     if (def.fly) {
-      // flying: flap bob + wing-beat squash, hovering above the lane line
       groundY -= dh * 0.34;
       const flap = Math.sin(animT * 9 + e.x * 0.05);
-      bobY = flap * dh * 0.045 + (moving ? -Math.abs(Math.sin(e.x * 0.16)) * dh * 0.03 : 0);
+      bobY = flap * dh * 0.045 + (moving ? -Math.abs(Math.sin(e.walkPh || 0)) * dh * 0.03 : 0);
       squash = 1 + flap * 0.05;
       tilt = flap * 0.03;
     } else if (moving) {
-      // walk cycle: bounce + rock synced to ground speed (position-derived)
-      const ph = e.x * 0.22;
-      bobY = -Math.abs(Math.sin(ph)) * Math.min(4, dh * 0.07);
-      tilt = Math.sin(ph) * 0.05;
-      squash = 1 - Math.abs(Math.sin(ph)) * 0.03;
+      // walk cycle: bounce + rock driven by accumulated step phase (speed-synced)
+      const ph = e.walkPh || 0;
+      bobY = -Math.abs(Math.sin(ph)) * Math.min(4.5, dh * 0.08);
+      tilt = Math.sin(ph) * 0.055 + 0.035; // forward lean while moving
+      squash = 1 - Math.abs(Math.sin(ph)) * 0.035;
     } else if (!e.dead) {
       // idle breathing while engaged
       squash = 1 + Math.sin(animT * 2.4 + e.x * 0.11) * 0.016;
       tilt = Math.sin(animT * 1.7 + e.x * 0.13) * 0.012;
     }
-    // attack lunge + hit recoil shake (visual only)
+    // attack cycle: wind-up (pull back) -> strike (fast forward) -> recover
     let offX = 0;
-    if (e.lunge > 0) offX += e.facing * Math.sin(e.lunge * Math.PI) * dh * 0.16;
+    if (e.lunge > 0) {
+      const t = 1 - e.lunge;
+      if (t < 0.3) offX = -0.07 * dh * (t / 0.3);
+      else if (t < 0.5) { const k = (t - 0.3) / 0.2; offX = (-0.07 + 0.27 * k) * dh; tilt += 0.09; }
+      else { const k = (t - 0.5) / 0.5; offX = 0.20 * dh * (1 - k) * (1 - k); }
+      offX *= e.facing;
+    }
     if (e.hitFlash > 0) offX += (Math.random() - 0.5) * e.hitFlash * 26;
+    // spawn pop-in with overshoot
+    let pop = 1;
+    if (e.spawnT > 0) {
+      const pp = Math.min(1, 1 - e.spawnT / 0.28);
+      pop = pp < 0.7 ? 0.25 + 0.75 * (pp / 0.7) : 1.12 - 0.12 * ((pp - 0.7) / 0.3);
+    }
     const dying = e.dying !== undefined && e.dying >= 0;
     const deathP = dying ? 1 - Math.max(0, e.dying) / 0.45 : 0;
     ctx.save();
     ctx.globalAlpha = 0.28; ctx.fillStyle = '#000';
-    ctx.beginPath(); ctx.ellipse(e.x + offX, shadowY + 2, dw * 0.32, Math.max(3, dh * 0.07), 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(e.x + offX, shadowY + 2, dw * 0.32 * pop, Math.max(3, dh * 0.07), 0, 0, 7); ctx.fill();
     ctx.globalAlpha = dying ? Math.max(0, 1 - deathP) : 1;
     ctx.translate(e.x + offX, groundY);
     if (e.facing < 0) ctx.scale(-1, 1);
     if (dying) ctx.rotate(-deathP * 1.25);
     else if (tilt) ctx.rotate(tilt);
-    ctx.scale(1, squash);
+    ctx.scale(pop, pop * squash);
     if (e.hitFlash > 0) { try { ctx.filter = 'brightness(1.9) saturate(1.15)'; } catch (err) { /* older canvas */ } }
     ctx.drawImage(img, -dw / 2, -dh + bobY, dw, dh);
     ctx.restore();
-    const topY = groundY - dh + bobY;
+    const topY = groundY - dh * pop + bobY;
     const bx = e.x + offX;
     if (!e.dead) {
       if (e.tier > 1 && !e.boss) {
