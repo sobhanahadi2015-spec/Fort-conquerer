@@ -184,6 +184,27 @@ JOBS = [
      "assets/characters/infantry/orcs/orc_light.png", 512),
     ("assets/characters/infantry/orcs/orc_anemo_battle_raw.png",
      "assets/characters/infantry/orcs/orc_anemo.png", 512),
+    # --- Phase 2: ninja 7 elements + elven mage first 3 ---
+    ("assets/characters/infantry/ninjas/ninja_hydro_battle_raw.png",
+     "assets/characters/infantry/ninjas/ninja_hydro.png", 512),
+    ("assets/characters/infantry/ninjas/ninja_electro_battle_raw.png",
+     "assets/characters/infantry/ninjas/ninja_electro.png", 512),
+    ("assets/characters/infantry/ninjas/ninja_pyro_battle_raw.png",
+     "assets/characters/infantry/ninjas/ninja_pyro.png", 512),
+    ("assets/characters/infantry/ninjas/ninja_cryo_battle_raw.png",
+     "assets/characters/infantry/ninjas/ninja_cryo.png", 512),
+    ("assets/characters/infantry/ninjas/ninja_geo_battle_raw.png",
+     "assets/characters/infantry/ninjas/ninja_geo.png", 512),
+    ("assets/characters/infantry/ninjas/ninja_light_battle_raw.png",
+     "assets/characters/infantry/ninjas/ninja_light.png", 512),
+    ("assets/characters/infantry/ninjas/ninja_anemo_battle_raw.png",
+     "assets/characters/infantry/ninjas/ninja_anemo.png", 512),
+    ("assets/characters/mages/elven/elven_mage_hydro_battle_raw.png",
+     "assets/characters/mages/elven/elven_mage_hydro.png", 512),
+    ("assets/characters/mages/elven/elven_mage_electro_battle_raw.png",
+     "assets/characters/mages/elven/elven_mage_electro.png", 512),
+    ("assets/characters/mages/elven/elven_mage_pyro_battle_raw.png",
+     "assets/characters/mages/elven/elven_mage_pyro.png", 512),
 ]
 
 BG_MIN = 240  # a pixel counts as background if ALL channels exceed this

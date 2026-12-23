@@ -27,6 +27,8 @@ Side-view battle bases are DONE for all six above (transparent PNG, ground-align
 Elemental forms progress: giant robot ✅ 7/7; minotaur ✅ 7/7 (`minotaur_{hydro,electro,pyro,cryo,geo,light,anemo}.png`).
 - Animals: giant crab ✅ 7/7 (`animals/giant_crabs/giant_crab_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
 - Infantry: orc ✅ 7/7 (`infantry/orcs/orc_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
+- Infantry: ninja ✅ 7/7 (`infantry/ninjas/ninja_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
+- Mages: elven mage 🔄 3/7 (hydro/electro/pyro done); cryo/geo/light/anemo next round
 
 ## ⏳ Effects library (separate from sprites) — 5/35 done
 - Done: `hydro_projectile`, `pyro_impact`, `anemo_projectile`, `electro_impact`, `cryo_projectile`

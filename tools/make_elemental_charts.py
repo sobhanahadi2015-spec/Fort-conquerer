@@ -26,6 +26,8 @@ CREATURES = [
     ("GORVAN - Minotaur", "assets/characters/infantry/minotaurs", "minotaur"),
     ("Giant Crab", "assets/characters/animals/giant_crabs", "giant_crab"),
     ("DRAGOSH - Orc", "assets/characters/infantry/orcs", "orc"),
+    ("KAGE - Ninja", "assets/characters/infantry/ninjas", "ninja"),
+    ("ELARA - Elven Mage", "assets/characters/mages/elven", "elven_mage"),
 ]
 
 
