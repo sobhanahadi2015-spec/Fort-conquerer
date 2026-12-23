@@ -43,6 +43,7 @@ JOBS = [
     ("assets/effects/anemo/anemo_aura_raw.png", "assets/effects/anemo/anemo_idle_aura.png"),
     ("assets/effects/anemo/anemo_attack_raw.png", "assets/effects/anemo/anemo_attack.png"),
     ("assets/effects/anemo/anemo_impact_raw.png", "assets/effects/anemo/anemo_impact.png"),
+    ("assets/effects/anemo/anemo_special_raw.png", "assets/effects/anemo/anemo_special.png"),
     # add new effect raws here as they are generated:
     # ("assets/effects/geo/geo_attack_raw.png", "assets/effects/geo/geo_attack.png"),
 ]
