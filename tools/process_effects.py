@@ -33,6 +33,16 @@ JOBS = [
     ("assets/effects/geo/geo_aura_raw.png", "assets/effects/geo/geo_idle_aura.png"),
     ("assets/effects/geo/geo_attack_raw.png", "assets/effects/geo/geo_attack.png"),
     ("assets/effects/geo/geo_projectile_raw.png", "assets/effects/geo/geo_projectile.png"),
+    ("assets/effects/geo/geo_impact_raw.png", "assets/effects/geo/geo_impact.png"),
+    ("assets/effects/geo/geo_special_raw.png", "assets/effects/geo/geo_special.png"),
+    ("assets/effects/light/light_aura_raw.png", "assets/effects/light/light_idle_aura.png"),
+    ("assets/effects/light/light_attack_raw.png", "assets/effects/light/light_attack.png"),
+    ("assets/effects/light/light_projectile_raw.png", "assets/effects/light/light_projectile.png"),
+    ("assets/effects/light/light_impact_raw.png", "assets/effects/light/light_impact.png"),
+    ("assets/effects/light/light_special_raw.png", "assets/effects/light/light_special.png"),
+    ("assets/effects/anemo/anemo_aura_raw.png", "assets/effects/anemo/anemo_idle_aura.png"),
+    ("assets/effects/anemo/anemo_attack_raw.png", "assets/effects/anemo/anemo_attack.png"),
+    ("assets/effects/anemo/anemo_impact_raw.png", "assets/effects/anemo/anemo_impact.png"),
     # add new effect raws here as they are generated:
     # ("assets/effects/geo/geo_attack_raw.png", "assets/effects/geo/geo_attack.png"),
 ]
