@@ -32,11 +32,10 @@ Elemental forms progress: giant robot ✅ 7/7; minotaur ✅ 7/7 (`minotaur_{hydr
 - Mages: human mage ✅ 7/7 (`mages/human/human_mage_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
 - **🎉 ROSTER COMPLETE: all 11 creatures × 7 elements = 77/77 forms processed + neutral bases (88 canonical sprites; 95 total exports incl. legacy phase-1 files).**
 
-## ⏳ Effects library (separate from sprites) — 14/35 done
-- Done: hydro complete set (idle_aura/attack/projectile/impact/special); pyro idle_aura/attack/
-  projectile/impact; electro idle_aura/attack/impact; cryo projectile; anemo projectile
-- Remaining 21 files: pyro special; electro projectile+special; cryo idle_aura/attack/impact/
-  special; geo ×5; light ×5; anemo idle_aura/attack/impact/special
+## ⏳ Effects library (separate from sprites) — 24/35 done
+- Done: hydro ✅ 5/5; pyro ✅ 5/5 (special phoenix); electro ✅ 5/5; cryo ✅ 5/5; geo idle_aura/
+  attack/projectile; anemo projectile
+- Remaining 11 files: geo impact+special; light ×5; anemo idle_aura/attack/impact/special
 - Exporter: `python3 tools/process_effects.py` (black-bg additive technique)
 
 Legacy prototype filenames (`*_fire`, `*_ice`, `*_lightning`) are preserved

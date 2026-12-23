@@ -23,6 +23,16 @@ JOBS = [
     ("assets/effects/pyro/pyro_projectile_raw.png", "assets/effects/pyro/pyro_projectile.png"),
     ("assets/effects/electro/electro_aura_raw.png", "assets/effects/electro/electro_idle_aura.png"),
     ("assets/effects/electro/electro_attack_raw.png", "assets/effects/electro/electro_attack.png"),
+    ("assets/effects/pyro/pyro_special_raw.png", "assets/effects/pyro/pyro_special.png"),
+    ("assets/effects/electro/electro_projectile_raw.png", "assets/effects/electro/electro_projectile.png"),
+    ("assets/effects/electro/electro_special_raw.png", "assets/effects/electro/electro_special.png"),
+    ("assets/effects/cryo/cryo_aura_raw.png", "assets/effects/cryo/cryo_idle_aura.png"),
+    ("assets/effects/cryo/cryo_attack_raw.png", "assets/effects/cryo/cryo_attack.png"),
+    ("assets/effects/cryo/cryo_impact_raw.png", "assets/effects/cryo/cryo_impact.png"),
+    ("assets/effects/cryo/cryo_special_raw.png", "assets/effects/cryo/cryo_special.png"),
+    ("assets/effects/geo/geo_aura_raw.png", "assets/effects/geo/geo_idle_aura.png"),
+    ("assets/effects/geo/geo_attack_raw.png", "assets/effects/geo/geo_attack.png"),
+    ("assets/effects/geo/geo_projectile_raw.png", "assets/effects/geo/geo_projectile.png"),
     # add new effect raws here as they are generated:
     # ("assets/effects/geo/geo_attack_raw.png", "assets/effects/geo/geo_attack.png"),
 ]
