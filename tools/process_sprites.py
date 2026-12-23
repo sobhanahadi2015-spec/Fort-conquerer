@@ -163,6 +163,27 @@ JOBS = [
      "assets/characters/animals/giant_crabs/giant_crab_pyro.png", -1024),
     ("assets/characters/animals/giant_crabs/giant_crab_cryo_battle_raw.png",
      "assets/characters/animals/giant_crabs/giant_crab_cryo.png", -1024),
+    # --- Phase 2: crab completion + orc 7 elements ---
+    ("assets/characters/animals/giant_crabs/giant_crab_geo_battle_raw.png",
+     "assets/characters/animals/giant_crabs/giant_crab_geo.png", -1024),
+    ("assets/characters/animals/giant_crabs/giant_crab_light_battle_raw.png",
+     "assets/characters/animals/giant_crabs/giant_crab_light.png", -1024),
+    ("assets/characters/animals/giant_crabs/giant_crab_anemo_battle_raw.png",
+     "assets/characters/animals/giant_crabs/giant_crab_anemo.png", -1024),
+    ("assets/characters/infantry/orcs/orc_hydro_battle_raw.png",
+     "assets/characters/infantry/orcs/orc_hydro.png", 512),
+    ("assets/characters/infantry/orcs/orc_electro_battle_raw.png",
+     "assets/characters/infantry/orcs/orc_electro.png", 512),
+    ("assets/characters/infantry/orcs/orc_pyro_battle_raw.png",
+     "assets/characters/infantry/orcs/orc_pyro.png", 512),
+    ("assets/characters/infantry/orcs/orc_cryo_battle_raw.png",
+     "assets/characters/infantry/orcs/orc_cryo.png", 512),
+    ("assets/characters/infantry/orcs/orc_geo_battle_raw.png",
+     "assets/characters/infantry/orcs/orc_geo.png", 512),
+    ("assets/characters/infantry/orcs/orc_light_battle_raw.png",
+     "assets/characters/infantry/orcs/orc_light.png", 512),
+    ("assets/characters/infantry/orcs/orc_anemo_battle_raw.png",
+     "assets/characters/infantry/orcs/orc_anemo.png", 512),
 ]
 
 BG_MIN = 240  # a pixel counts as background if ALL channels exceed this

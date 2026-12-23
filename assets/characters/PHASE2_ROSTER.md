@@ -25,8 +25,8 @@ Side-view battle bases are DONE for all six above (transparent PNG, ground-align
 `giant_robot_base.png` (640h), `minotaur_base.png` (640h), `orc_base.png`, `ninja_base.png`,
 `elven_mage_base.png`, `human_mage_base.png` (512h). QA sheet: `docs/new_roster_bases_qa.png`.
 Elemental forms progress: giant robot ✅ 7/7; minotaur ✅ 7/7 (`minotaur_{hydro,electro,pyro,cryo,geo,light,anemo}.png`).
-- Animals: giant crab — base + hydro/electro/pyro/cryo DONE 🔄 (4/7,
-  `animals/giant_crabs/giant_crab_{base,hydro,electro,pyro,cryo}.png`); geo/light/anemo next round
+- Animals: giant crab ✅ 7/7 (`animals/giant_crabs/giant_crab_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
+- Infantry: orc ✅ 7/7 (`infantry/orcs/orc_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
 
 ## ⏳ Effects library (separate from sprites) — 5/35 done
 - Done: `hydro_projectile`, `pyro_impact`, `anemo_projectile`, `electro_impact`, `cryo_projectile`
