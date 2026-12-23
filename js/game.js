@@ -55,24 +55,30 @@
   // Anchor convention: bottom-center of each PNG = ground contact point;
   // sprites face RIGHT and are flipped horizontally for enemies.
   const SPRITE_DEFS = {
-    slime:         { src: 'assets/characters/mini_monsters/slime_base.png', hMul: 4.2 },
-    mushroom:      { src: 'assets/characters/infantry/mushroom_warrior_base.png', hMul: 4.1 },
-    shadow_knight: { src: 'assets/characters/infantry/shadow_knight_base.png', hMul: 4.5 },
+    slime:         { src: 'assets/characters/mini_monsters/slime_base.png', atk: 'assets/characters/mini_monsters/slime_attack.png', hMul: 4.2 },
+    mushroom:      { src: 'assets/characters/infantry/mushroom_warrior_base.png', atk: 'assets/characters/infantry/mushroom_attack.png', hMul: 4.1 },
+    shadow_knight: { src: 'assets/characters/infantry/shadow_knight_base.png', atk: 'assets/characters/infantry/shadow_knight_attack.png', hMul: 4.5 },
     wolf:          { src: 'assets/characters/animals/wolf_base.png', wMul: 7.3 },
-    giant_robot:   { src: 'assets/characters/infantry/robots/giant_robot_base.png', hMul: 4.4 },
-    minotaur:      { src: 'assets/characters/infantry/minotaurs/minotaur_base.png', hMul: 4.3 },
-    giant_crab:    { src: 'assets/characters/animals/giant_crabs/giant_crab_base.png', wMul: 7.6 },
-    orc:           { src: 'assets/characters/infantry/orcs/orc_base.png', hMul: 4.2 },
-    ninja:         { src: 'assets/characters/infantry/ninjas/ninja_base.png', hMul: 4.4 },
-    elven_mage:    { src: 'assets/characters/mages/elven/elven_mage_base.png', hMul: 4.3 },
-    human_mage:    { src: 'assets/characters/mages/human/human_mage_base.png', hMul: 4.3 },
+    giant_robot:   { src: 'assets/characters/infantry/robots/giant_robot_base.png', atk: 'assets/characters/infantry/robots/giant_robot_attack.png', hMul: 4.4 },
+    minotaur:      { src: 'assets/characters/infantry/minotaurs/minotaur_base.png', atk: 'assets/characters/infantry/minotaurs/minotaur_attack.png', hMul: 4.3 },
+    giant_crab:    { src: 'assets/characters/animals/giant_crabs/giant_crab_base.png', atk: 'assets/characters/animals/giant_crabs/giant_crab_attack.png', wMul: 7.6 },
+    orc:           { src: 'assets/characters/infantry/orcs/orc_base.png', atk: 'assets/characters/infantry/orcs/orc_attack.png', hMul: 4.2 },
+    ninja:         { src: 'assets/characters/infantry/ninjas/ninja_base.png', atk: 'assets/characters/infantry/ninjas/ninja_attack.png', hMul: 4.4 },
+    elven_mage:    { src: 'assets/characters/mages/elven/elven_mage_base.png', atk: 'assets/characters/mages/elven/elven_mage_attack.png', hMul: 4.3 },
+    human_mage:    { src: 'assets/characters/mages/human/human_mage_base.png', atk: 'assets/characters/mages/human/human_mage_attack.png', hMul: 4.3 },
     // hybrids: procedural fallback art (mixed creatures have no single sprite)
   };
   const spriteCache = {};
+  const attackCache = {};
   Object.keys(SPRITE_DEFS).forEach((k) => {
     const im = new Image();
     im.src = SPRITE_DEFS[k].src;
     spriteCache[k] = im;
+    if (SPRITE_DEFS[k].atk) {
+      const am = new Image();
+      am.src = SPRITE_DEFS[k].atk;
+      attackCache[k] = am;
+    }
   });
   const battlefieldImg = new Image();
   battlefieldImg.src = 'assets/environments/battlefield/battlefield_meadow_16x9.png';
@@ -80,6 +86,7 @@
   // ---------- animation helpers (visual only; gameplay maths unchanged) ----------
   let animT = 0;
   const sparks = [];
+  const projectiles = [];
   function spriteDims(e, def, img) {
     const asp = img.naturalWidth / img.naturalHeight;
     let dw, dh;
@@ -109,6 +116,36 @@
     }
   }
 
+  function updateProjectiles(dt) {
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      if (p.target && !p.target.dead) { p.tx = p.target.x; p.ty = p.target.y - p.target.r * 0.35; }
+      else if (p.target && p.target.dead) { p.target = null; }
+      const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy) || 1;
+      const step = p.speed * dt;
+      if (d <= step + 7) {
+        if (p.target && !p.target.dead) { p.target.hp -= p.dmg; p.target.hitFlash = 0.12; if (p.target.hp <= 0) p.target.dead = true; }
+        else if (p.fort === 'enemy') enemyFort.hp -= p.dmg;
+        else if (p.fort === 'player') playerFort.hp -= p.dmg;
+        spawnImpact(p.tx, p.ty, p.color);
+        projectiles.splice(i, 1);
+      } else { p.x += dx / d * step; p.y += dy / d * step; p.vx = dx / d; p.vy = dy / d; }
+    }
+  }
+  function drawProjectiles() {
+    for (const p of projectiles) {
+      const vx = p.vx || 1, vy = p.vy || 0;
+      ctx.globalAlpha = 0.35; ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x - vx * 14, p.y - vy * 14, 5, 0, 7); ctx.fill();
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath(); ctx.arc(p.x - vx * 7, p.y - vy * 7, 6.5, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill();
+    }
+  }
+
   // ---------- geometry ----------
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -135,7 +172,7 @@
   function stat(card, key) { return card.hybrid ? card[key] : SPECIES[card.species][key]; }
   function cardStats(card) {
     if (card.hybrid) {
-      return { hp: card.hp, atk: card.atk, speed: card.speed, r: card.r, range: card.range, color: card.color, name: card.name, cost: card.cost };
+      return { hp: card.hp, atk: card.atk, speed: card.speed, r: card.r, range: card.range, atkRate: card.atkRate || 1, color: card.color, name: card.name, cost: card.cost };
     }
     const s = SPECIES[card.species];
     const m = TIER_MUL[card.tier - 1];
@@ -143,7 +180,7 @@
       hp: Math.round(s.hp * m),
       atk: Math.round(s.atk * m),
       speed: s.speed * (1 + (card.tier - 1) * 0.06),
-      r: s.r, range: s.range, color: s.color, name: s.name, cost: s.cost,
+      r: s.r, range: s.range, atkRate: s.atkRate || 1, color: s.color, name: s.name, cost: s.cost,
     };
   }
   function cardColor(card) { return card.hybrid ? card.color : SPECIES[card.species].color; }
@@ -224,7 +261,7 @@
     const color = blend(cardColor(tray[a]), cardColor(tray[b]));
     const hybrid = {
       hybrid: true, name: tray[a].name + '·' + tray[b].name, color,
-      hp, atk, speed, r, range, cost: cost2, tier: 1,
+      hp, atk, speed, r, range, atkRate: (stat(tray[a], 'atkRate') + stat(tray[b], 'atkRate')) / 2, cost: cost2, tier: 1,
     };
     const lo = Math.min(a, b), hi = Math.max(a, b);
     tray.splice(hi, 1); tray.splice(lo, 1);
@@ -260,7 +297,7 @@
     energyMax = GAME_CONFIG.energyMax; energy = GAME_CONFIG.energyStart;
     playerFort.max = GAME_CONFIG.playerFortHP; playerFort.hp = playerFort.max;
     enemyFort = { hp: 0, max: 0 };
-    entities = []; spawnQueue = [];
+    entities = []; spawnQueue = []; projectiles.length = 0; sparks.length = 0;
     tray = Object.keys(SPECIES).map(baseCard);
     selectedTray = -1; labSel = -1; helpFrom = null;
     renderTray();
@@ -304,7 +341,7 @@
     return {
       side, species, tier, boss: !!boss, name: s.name, color,
       x, y: layout.laneY[lane], lane,
-      hp, maxHp: hp, atk, speed, r, range,
+      hp, maxHp: hp, atk, speed, r, range, atkRate: s.atkRate || 1, atkT: Math.random() * 0.4 * (s.atkRate || 1),
       facing: side === 'player' ? 1 : -1,
       dead: false, hitFlash: 0, engaged: false, spawnT: 0.28, walkPh: Math.random() * 6.28, dustT: 0, atkT: 0, lunge: 0,
     };
@@ -319,7 +356,7 @@
       side: 'player', species: card.species, name: card.name, color: cardColor(card),
       tier: card.tier, hybrid: card.hybrid,
       x: layout.playLeft + st.r + 2, y: layout.laneY[lane], lane,
-      hp: st.hp, maxHp: st.hp, atk: st.atk, speed: st.speed, r: st.r, range: st.range,
+      hp: st.hp, maxHp: st.hp, atk: st.atk, speed: st.speed, r: st.r, range: st.range, atkRate: st.atkRate || 1, atkT: Math.random() * 0.4,
       facing: 1, dead: false, hitFlash: 0, engaged: false, spawnT: 0.28, walkPh: Math.random() * 6.28, dustT: 0, atkT: 0, lunge: 0,
     });
     Sound.deploy();
@@ -339,6 +376,7 @@
     }
 
     combat(dt);
+    updateProjectiles(dt);
 
     for (let i = entities.length - 1; i >= 0; i--) {
       const e = entities[i];
@@ -358,25 +396,76 @@
   }
 
   function combat(dt) {
-    for (const e of entities) { e.engaged = false; if (e.hitFlash > 0) e.hitFlash -= dt; if (e.lunge > 0) e.lunge = Math.max(0, e.lunge - dt * 2.6); if (e.spawnT > 0) e.spawnT -= dt; }
-    let fought = false;
-    for (let i = 0; i < entities.length; i++) {
-      const a = entities[i]; if (a.dead) continue;
-      for (let j = i + 1; j < entities.length; j++) {
-        const b = entities[j]; if (b.dead) continue;
-        if (a.side === b.side) continue;
-        if (a.lane !== b.lane) continue;
-        if (Math.abs(b.x - a.x) <= meleeRange(a, b)) {
-          a.engaged = true; b.engaged = true; fought = true;
-          a.hp -= b.atk * dt; b.hp -= a.atk * dt;
-          a.hitFlash = 0.10; b.hitFlash = 0.10;
-          // visual attack rhythm only (damage maths unchanged): lunge + impact sparks
-          a.atkT = (a.atkT || 0) + dt; b.atkT = (b.atkT || 0) + dt;
-          if (a.atkT >= 0.45) { a.atkT = 0; a.lunge = 1; spawnImpact((a.x + b.x) / 2, a.y - a.r * 0.4, b.color); }
-          if (b.atkT >= 0.45) { b.atkT = 0; b.lunge = 1; spawnImpact((a.x + b.x) / 2, b.y - b.r * 0.4, a.color); }
-          if (a.hp <= 0) a.dead = true;
-          if (b.hp <= 0) b.dead = true;
+    for (const e of entities) {
+      e.engaged = false;
+      if (e.hitFlash > 0) e.hitFlash -= dt;
+      if (e.lunge > 0) e.lunge = Math.max(0, e.lunge - dt * 2.6);
+      if (e.castT > 0) e.castT = Math.max(0, e.castT - dt * 2.9);
+      if (e.spawnT > 0) e.spawnT -= dt;
+    }
+    // per-attacker targeting: every unit stops at its OWN attack range.
+    // Mages (150-165) cast from afar, ninja (24) dives in close; damage per
+    // hit = atk * cycle, so overall DPS matches the previous continuous model.
+    for (const e of entities) {
+      if (e.dead) continue;
+      const cycle = e.atkRate || 1;
+      const ranged = e.range >= 55;
+      let target = null, best = 1e9;
+      for (const o of entities) {
+        if (o === e || o.dead || o.side === e.side || o.lane !== e.lane) continue;
+        const d = Math.abs(o.x - e.x);
+        if (d < best) { best = d; target = o; }
+      }
+      if (target && best <= e.range + visHalf(target) * 0.55) {
+        e.engaged = true;
+        e.atkT = (e.atkT || 0) + dt;
+        if (e.atkT >= cycle) {
+          e.atkT = 0; e.castT = 1; e.lunge = 1;
+          if (ranged) {
+            projectiles.push({ x: e.x + e.facing * e.r * 1.1, y: e.y - e.r * 0.55, tx: target.x, ty: target.y - target.r * 0.35, vx: e.facing, vy: 0, speed: e.species === 'slime' ? 250 : (e.species === 'human_mage' ? 430 : 390), dmg: e.atk * cycle, side: e.side, target: target, fort: null, color: e.color });
+            spawnImpact(e.x + e.facing * e.r * 1.3, e.y - e.r * 0.6, e.color);
+          } else {
+            target.hp -= e.atk * cycle;
+            target.hitFlash = 0.12;
+            if (target.hp <= 0) target.dead = true;
+            spawnImpact((e.x + target.x) / 2, target.y - target.r * 0.4, target.color);
+            if (hitCd <= 0) { Sound.hit(); hitCd = 0.18; }
+          }
         }
+        continue;
+      }
+      if (e.side === 'player') {
+        const stopX = layout.playRight - (ranged ? e.range * 0.62 : e.r + 2);
+        if (enemyFort.hp > 0 && e.x >= stopX) {
+          e.x = stopX; e.engaged = true;
+          e.atkT = (e.atkT || 0) + dt;
+          if (e.atkT >= cycle) {
+            e.atkT = 0; e.castT = 1; e.lunge = 1;
+            if (ranged) projectiles.push({ x: e.x + e.facing * e.r, y: e.y - e.r * 0.55, tx: layout.playRight, ty: e.y - e.r * 0.4, vx: 1, vy: 0, speed: 400, dmg: e.atk * cycle, side: e.side, target: null, fort: 'enemy', color: e.color });
+            else { enemyFort.hp -= e.atk * cycle; spawnImpact(layout.playRight - 4, e.y - e.r * 0.4, '#ffb27d'); if (fortCd <= 0) { Sound.fort(); fortCd = 0.2; } }
+          }
+          continue;
+        }
+        e.x += e.speed * dt;
+        e.walkPh += dt * e.speed * 0.11; e.dustT -= dt;
+        if (e.dustT <= 0) { e.dustT = 0.17; spawnDust(e); }
+        if (e.x > layout.playRight - e.r) e.x = layout.playRight - e.r;
+      } else {
+        const stopX = layout.playLeft + (ranged ? e.range * 0.62 : e.r + 2);
+        if (playerFort.hp > 0 && e.x <= stopX) {
+          e.x = stopX; e.engaged = true;
+          e.atkT = (e.atkT || 0) + dt;
+          if (e.atkT >= cycle) {
+            e.atkT = 0; e.castT = 1; e.lunge = 1;
+            if (ranged) projectiles.push({ x: e.x + e.facing * e.r, y: e.y - e.r * 0.55, tx: layout.playLeft, ty: e.y - e.r * 0.4, vx: -1, vy: 0, speed: 400, dmg: e.atk * cycle, side: e.side, target: null, fort: 'player', color: e.color });
+            else { playerFort.hp -= e.atk * cycle; spawnImpact(layout.playLeft + 4, e.y - e.r * 0.4, '#ffb27d'); if (fortCd <= 0) { Sound.fort(); fortCd = 0.2; } }
+          }
+          continue;
+        }
+        e.x -= e.speed * dt;
+        e.walkPh += dt * e.speed * 0.11; e.dustT -= dt;
+        if (e.dustT <= 0) { e.dustT = 0.17; spawnDust(e); }
+        if (e.x < layout.playLeft + e.r) e.x = layout.playLeft + e.r;
       }
     }
     // same-side spacing: allies queue up instead of stacking into one blob
@@ -396,34 +485,6 @@
         }
       }
     }
-    if (fought && hitCd <= 0) { Sound.hit(); hitCd = 0.18; }
-
-    for (const e of entities) {
-      if (e.dead || e.engaged) continue;
-      if (e.side === 'player') {
-        if (enemyFort.hp > 0 && e.x >= layout.playRight - e.r - 2) {
-          e.x = layout.playRight - e.r - 2;
-          enemyFort.hp -= e.atk * dt; e.hitFlash = 0.10;
-          if (fortCd <= 0) { Sound.fort(); fortCd = 0.2; }
-          continue;
-        }
-        e.x += e.speed * dt;
-        e.walkPh += dt * e.speed * 0.11; e.dustT -= dt;
-        if (e.dustT <= 0) { e.dustT = 0.17; spawnDust(e); }
-        if (e.x > layout.playRight - e.r) e.x = layout.playRight - e.r;
-      } else {
-        if (playerFort.hp > 0 && e.x <= layout.playLeft + e.r + 2) {
-          e.x = layout.playLeft + e.r + 2;
-          playerFort.hp -= e.atk * dt; e.hitFlash = 0.10;
-          if (fortCd <= 0) { Sound.fort(); fortCd = 0.2; }
-          continue;
-        }
-        e.x -= e.speed * dt;
-        e.walkPh += dt * e.speed * 0.11; e.dustT -= dt;
-        if (e.dustT <= 0) { e.dustT = 0.17; spawnDust(e); }
-        if (e.x < layout.playLeft + e.r) e.x = layout.playLeft + e.r;
-      }
-    }
   }
 
   // ---------- draw ----------
@@ -435,6 +496,7 @@
     if (enemyFort.max > 0) drawFort(false);
     for (const e of entities) drawCreature(e);
     drawSparks();
+    drawProjectiles();
   }
   function drawSparks() {
     for (const p of sparks) {
@@ -499,7 +561,9 @@
     ctx.fillRect(x, fy, w * frac, 6);
   }
   function drawSpriteCreature(e, def, img) {
-    const dims = spriteDims(e, def, img);
+    const atkImg = e.castT > 0 && def.atk ? attackCache[e.species] : null;
+    const useImg = (atkImg && atkImg.complete && atkImg.naturalWidth > 0) ? atkImg : img;
+    const dims = spriteDims(e, def, useImg);
     const dw = dims.dw, dh = dims.dh;
     const shadowY = e.y + e.r * 0.92;
     let groundY = shadowY;
@@ -512,27 +576,28 @@
       squash = 1 + flap * 0.05;
       tilt = flap * 0.03;
     } else if (moving) {
-      // walk cycle: bounce + rock driven by accumulated step phase (speed-synced)
       const ph = e.walkPh || 0;
       bobY = -Math.abs(Math.sin(ph)) * Math.min(4.5, dh * 0.08);
-      tilt = Math.sin(ph) * 0.055 + 0.035; // forward lean while moving
+      tilt = Math.sin(ph) * 0.055 + 0.035;
       squash = 1 - Math.abs(Math.sin(ph)) * 0.035;
     } else if (!e.dead) {
-      // idle breathing while engaged
       squash = 1 + Math.sin(animT * 2.4 + e.x * 0.11) * 0.016;
       tilt = Math.sin(animT * 1.7 + e.x * 0.13) * 0.012;
     }
-    // attack cycle: wind-up (pull back) -> strike (fast forward) -> recover
+    // wind-up: pull back as the attack cycle completes
     let offX = 0;
+    if (e.engaged && !e.dead && e.atkRate) {
+      const prog = (e.atkT || 0) / e.atkRate;
+      if (prog > 0.7) offX -= e.facing * dh * 0.055 * ((prog - 0.7) / 0.3);
+    }
+    // strike: fast forward thrust (attack pose is shown via castT window)
     if (e.lunge > 0) {
       const t = 1 - e.lunge;
-      if (t < 0.3) offX = -0.07 * dh * (t / 0.3);
-      else if (t < 0.5) { const k = (t - 0.3) / 0.2; offX = (-0.07 + 0.27 * k) * dh; tilt += 0.09; }
-      else { const k = (t - 0.5) / 0.5; offX = 0.20 * dh * (1 - k) * (1 - k); }
-      offX *= e.facing;
+      if (t < 0.35) offX += e.facing * 0.20 * dh * (t / 0.35);
+      else { const k = (t - 0.35) / 0.65; offX += e.facing * 0.20 * dh * (1 - k) * (1 - k); }
     }
+    if (e.castT > 0) tilt += Math.sin(Math.min(1, 1 - e.castT) * Math.PI) * 0.08;
     if (e.hitFlash > 0) offX += (Math.random() - 0.5) * e.hitFlash * 26;
-    // spawn pop-in with overshoot
     let pop = 1;
     if (e.spawnT > 0) {
       const pp = Math.min(1, 1 - e.spawnT / 0.28);
@@ -550,7 +615,7 @@
     else if (tilt) ctx.rotate(tilt);
     ctx.scale(pop, pop * squash);
     if (e.hitFlash > 0) { try { ctx.filter = 'brightness(1.9) saturate(1.15)'; } catch (err) { /* older canvas */ } }
-    ctx.drawImage(img, -dw / 2, -dh + bobY, dw, dh);
+    ctx.drawImage(useImg, -dw / 2, -dh + bobY, dw, dh);
     ctx.restore();
     const topY = groundY - dh * pop + bobY;
     const bx = e.x + offX;
@@ -580,6 +645,7 @@
     const x = e.x, y = e.y, r = e.r;
     ctx.save();
     if (e.dying !== undefined) ctx.globalAlpha = Math.max(0, e.dying / 0.45);
+    if (!e.engaged && !e.dead) ctx.translate(0, -Math.abs(Math.sin(e.walkPh || 0)) * 3);
     ctx.globalAlpha = 0.25; ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.ellipse(x, y + r * 0.85, r * 0.9, r * 0.35, 0, 0, 7); ctx.fill();
     ctx.globalAlpha = 1;

@@ -228,6 +228,27 @@ JOBS = [
      "assets/characters/mages/human/human_mage_light.png", 512),
     ("assets/characters/mages/human/human_mage_anemo_battle_raw.png",
      "assets/characters/mages/human/human_mage_anemo.png", 512),
+    # --- attack poses (strike frames swapped in during swings/casts) ---
+    ("assets/characters/mini_monsters/slime_attack_raw.png",
+     "assets/characters/mini_monsters/slime_attack.png", 512),
+    ("assets/characters/infantry/mushroom_attack_raw.png",
+     "assets/characters/infantry/mushroom_attack.png", 512),
+    ("assets/characters/infantry/shadow_knight_attack_raw.png",
+     "assets/characters/infantry/shadow_knight_attack.png", 640),
+    ("assets/characters/infantry/robots/giant_robot_attack_raw.png",
+     "assets/characters/infantry/robots/giant_robot_attack.png", 640),
+    ("assets/characters/infantry/minotaurs/minotaur_attack_raw.png",
+     "assets/characters/infantry/minotaurs/minotaur_attack.png", 640),
+    ("assets/characters/animals/giant_crabs/giant_crab_attack_raw.png",
+     "assets/characters/animals/giant_crabs/giant_crab_attack.png", -1024),
+    ("assets/characters/infantry/orcs/orc_attack_raw.png",
+     "assets/characters/infantry/orcs/orc_attack.png", 512),
+    ("assets/characters/infantry/ninjas/ninja_attack_raw.png",
+     "assets/characters/infantry/ninjas/ninja_attack.png", 512),
+    ("assets/characters/mages/elven/elven_mage_attack_raw.png",
+     "assets/characters/mages/elven/elven_mage_attack.png", 512),
+    ("assets/characters/mages/human/human_mage_attack_raw.png",
+     "assets/characters/mages/human/human_mage_attack.png", 512),
 ]
 
 BG_MIN = 240  # a pixel counts as background if ALL channels exceed this
