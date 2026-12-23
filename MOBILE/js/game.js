@@ -58,7 +58,11 @@
     slime:         { src: 'assets/characters/mini_monsters/slime_base.png', atk: 'assets/characters/mini_monsters/slime_attack.png', hMul: 4.2 },
     mushroom:      { src: 'assets/characters/infantry/mushroom_warrior_base.png', atk: 'assets/characters/infantry/mushroom_attack.png', hMul: 4.1 },
     shadow_knight: { src: 'assets/characters/infantry/shadow_knight_base.png', atk: 'assets/characters/infantry/shadow_knight_attack.png', hMul: 4.5 },
-    wolf:          { src: 'assets/characters/animals/wolf_base.png', wMul: 7.3 },
+    wolf:          { src: 'assets/characters/animals/wolf_base.png', wMul: 7.3,
+      walk: ['assets/characters/animals/wolf_walk1.png', 'assets/characters/animals/wolf_walk2.png',
+             'assets/characters/animals/wolf_walk3.png', 'assets/characters/animals/wolf_walk4.png'],
+      atkSeq: ['assets/characters/animals/wolf_attack1.png', 'assets/characters/animals/wolf_attack2.png',
+               'assets/characters/animals/wolf_attack3.png', 'assets/characters/animals/wolf_attack4.png'] },
     giant_robot:   { src: 'assets/characters/infantry/robots/giant_robot_base.png', atk: 'assets/characters/infantry/robots/giant_robot_attack.png', hMul: 4.4 },
     minotaur:      { src: 'assets/characters/infantry/minotaurs/minotaur_base.png', atk: 'assets/characters/infantry/minotaurs/minotaur_attack.png', hMul: 4.3 },
     giant_crab:    { src: 'assets/characters/animals/giant_crabs/giant_crab_base.png', atk: 'assets/characters/animals/giant_crabs/giant_crab_attack.png', wMul: 7.6 },
@@ -70,6 +74,14 @@
   };
   const spriteCache = {};
   const attackCache = {};
+  const wolfWalkCache = [];
+  const wolfAtkCache = [];
+  // Wolf pounce timeline (seconds): crouch 0-.14, leap .14-.28,
+  // bite .28-.40 (damage lands at .28), landing .40-.58.
+  const WOLF_STRIKE_T = 0.28, WOLF_ATK_END = 0.58;
+  const WOLF_ATK_TOP = [0.41, 0.45, 0.45, 0.30]; // transparent band above wolf in attack canvases (HP-bar offset)
+  (SPRITE_DEFS.wolf.walk || []).forEach((s) => { const im = new Image(); im.src = s; wolfWalkCache.push(im); });
+  (SPRITE_DEFS.wolf.atkSeq || []).forEach((s) => { const im = new Image(); im.src = s; wolfAtkCache.push(im); });
   Object.keys(SPRITE_DEFS).forEach((k) => {
     const im = new Image();
     im.src = SPRITE_DEFS[k].src;
@@ -115,6 +127,38 @@
       sparks.push({ x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 30, life: L, max: L, color: color || '#ffd86b', size: 2 + Math.random() * 2.6 });
     }
   }
+
+  // ---------- wolf frame animation (hero creature: real walk + pounce) ----------
+  function isWolf(e) { return e.species === 'wolf' && !e.hybrid; }
+  function atFortStop(e) {
+    return e.side === 'player'
+      ? (enemyFort.hp > 0 && e.x >= layout.playRight - e.r - 2)
+      : (playerFort.hp > 0 && e.x <= layout.playLeft + e.r + 2);
+  }
+  function wolfWalkFrame(e) {
+    if (!wolfWalkCache.length) return -1;
+    const idx = Math.floor((e.walkPh || 0) / (Math.PI / 2)) % 4;
+    const im = wolfWalkCache[idx];
+    return (im && im.complete && im.naturalWidth > 0) ? idx : -1;
+  }
+  // Advance the pounce timeline; onStrike fires at the bite frame
+  // (t=0.28s) so damage timing and DPS match the previous model exactly.
+  function wolfAttackStep(e, dt, onStrike) {
+    const cycle = e.atkRate || 0.8;
+    if (e.wolfAtkT === undefined || e.wolfAtkT < 0) {
+      e.atkT = (e.atkT || 0) + dt;
+      if (e.atkT >= cycle - WOLF_STRIKE_T) { e.wolfAtkT = 0; e.wolfStruck = false; }
+      return;
+    }
+    e.wolfAtkT += dt;
+    if (!e.wolfStruck && e.wolfAtkT >= WOLF_STRIKE_T) {
+      e.wolfStruck = true;
+      e.atkT = 0;
+      onStrike();
+    }
+    if (e.wolfAtkT >= WOLF_ATK_END) e.wolfAtkT = -1;
+  }
+  function wolfCancelAttack(e) { e.wolfAtkT = -1; e.wolfStruck = false; }
 
   function updateProjectiles(dt) {
     for (let i = projectiles.length - 1; i >= 0; i--) {
@@ -345,7 +389,7 @@
       x, y: layout.laneY[lane], lane,
       hp, maxHp: hp, atk, speed, r, range, atkRate: s.atkRate || 1, atkT: Math.random() * 0.4 * (s.atkRate || 1),
       facing: side === 'player' ? 1 : -1,
-      dead: false, hitFlash: 0, engaged: false, spawnT: 0.28, walkPh: Math.random() * 6.28, dustT: 0, atkT: 0, lunge: 0,
+      dead: false, hitFlash: 0, engaged: false, spawnT: 0.28, walkPh: Math.random() * 6.28, dustT: 0, atkT: 0, lunge: 0, wolfAtkT: -1, wolfStruck: false, lastWalkFrame: -1,
     };
   }
   function deploy(card, lane) {
@@ -359,7 +403,7 @@
       tier: card.tier, hybrid: card.hybrid,
       x: layout.playLeft + st.r + 2, y: layout.laneY[lane], lane,
       hp: st.hp, maxHp: st.hp, atk: st.atk, speed: st.speed, r: st.r, range: st.range, atkRate: st.atkRate || 1, atkT: Math.random() * 0.4,
-      facing: 1, dead: false, hitFlash: 0, engaged: false, spawnT: 0.28, walkPh: Math.random() * 6.28, dustT: 0, atkT: 0, lunge: 0,
+      facing: 1, dead: false, hitFlash: 0, engaged: false, spawnT: 0.28, walkPh: Math.random() * 6.28, dustT: 0, atkT: 0, lunge: 0, wolfAtkT: -1, wolfStruck: false, lastWalkFrame: -1,
     });
     Sound.deploy();
   }
@@ -418,8 +462,20 @@
         const d = Math.abs(o.x - e.x);
         if (d < best) { best = d; target = o; }
       }
+      if (isWolf(e) && e.wolfAtkT >= 0 && !atFortStop(e) && (!target || best > e.range + visHalf(target) * 0.55)) wolfCancelAttack(e);
       if (target && best <= e.range + visHalf(target) * 0.55) {
         e.engaged = true;
+        if (isWolf(e)) {
+          wolfAttackStep(e, dt, () => {
+            if (target.dead) return;
+            target.hp -= e.atk * cycle;
+            target.hitFlash = 0.12;
+            if (target.hp <= 0) target.dead = true;
+            spawnImpact(target.x - e.facing * visHalf(target) * 0.45, target.y - target.r * 0.55, '#7df9ff');
+            if (hitCd <= 0) { Sound.hit(); hitCd = 0.18; }
+          });
+          continue;
+        }
         e.atkT = (e.atkT || 0) + dt;
         if (e.atkT >= cycle) {
           e.atkT = 0; e.castT = 1; e.lunge = 1;
@@ -440,6 +496,14 @@
         const stopX = layout.playRight - (ranged ? e.range * 0.62 : e.r + 2);
         if (enemyFort.hp > 0 && e.x >= stopX) {
           e.x = stopX; e.engaged = true;
+          if (isWolf(e)) {
+            wolfAttackStep(e, dt, () => {
+              enemyFort.hp -= e.atk * cycle;
+              spawnImpact(layout.playRight - 4, e.y - e.r * 0.4, '#ffb27d');
+              if (fortCd <= 0) { Sound.fort(); fortCd = 0.2; }
+            });
+            continue;
+          }
           e.atkT = (e.atkT || 0) + dt;
           if (e.atkT >= cycle) {
             e.atkT = 0; e.castT = 1; e.lunge = 1;
@@ -449,13 +513,24 @@
           continue;
         }
         e.x += e.speed * dt;
-        e.walkPh += dt * e.speed * 0.11; e.dustT -= dt;
-        if (e.dustT <= 0) { e.dustT = 0.17; spawnDust(e); }
+        e.walkPh += dt * e.speed * (isWolf(e) ? 0.125 : 0.11);
+        if (isWolf(e)) {
+          const wf = Math.floor(e.walkPh / (Math.PI / 2)) % 4;
+          if (wf !== e.lastWalkFrame) { if (wf === 0 || wf === 2) spawnDust(e); e.lastWalkFrame = wf; }
+        } else { e.dustT -= dt; if (e.dustT <= 0) { e.dustT = 0.17; spawnDust(e); } }
         if (e.x > layout.playRight - e.r) e.x = layout.playRight - e.r;
       } else {
         const stopX = layout.playLeft + (ranged ? e.range * 0.62 : e.r + 2);
         if (playerFort.hp > 0 && e.x <= stopX) {
           e.x = stopX; e.engaged = true;
+          if (isWolf(e)) {
+            wolfAttackStep(e, dt, () => {
+              playerFort.hp -= e.atk * cycle;
+              spawnImpact(layout.playLeft + 4, e.y - e.r * 0.4, '#ffb27d');
+              if (fortCd <= 0) { Sound.fort(); fortCd = 0.2; }
+            });
+            continue;
+          }
           e.atkT = (e.atkT || 0) + dt;
           if (e.atkT >= cycle) {
             e.atkT = 0; e.castT = 1; e.lunge = 1;
@@ -465,8 +540,11 @@
           continue;
         }
         e.x -= e.speed * dt;
-        e.walkPh += dt * e.speed * 0.11; e.dustT -= dt;
-        if (e.dustT <= 0) { e.dustT = 0.17; spawnDust(e); }
+        e.walkPh += dt * e.speed * (isWolf(e) ? 0.125 : 0.11);
+        if (isWolf(e)) {
+          const wf = Math.floor(e.walkPh / (Math.PI / 2)) % 4;
+          if (wf !== e.lastWalkFrame) { if (wf === 0 || wf === 2) spawnDust(e); e.lastWalkFrame = wf; }
+        } else { e.dustT -= dt; if (e.dustT <= 0) { e.dustT = 0.17; spawnDust(e); } }
         if (e.x < layout.playLeft + e.r) e.x = layout.playLeft + e.r;
       }
     }
@@ -564,7 +642,25 @@
   }
   function drawSpriteCreature(e, def, img) {
     const atkImg = e.castT > 0 && def.atk ? attackCache[e.species] : null;
-    const useImg = (atkImg && atkImg.complete && atkImg.naturalWidth > 0) ? atkImg : img;
+    let useImg = (atkImg && atkImg.complete && atkImg.naturalWidth > 0) ? atkImg : img;
+    // Wolf hero animation: real walk frames while moving; full pounce
+    // sequence (crouch -> leap -> bite -> land) while attacking.
+    let wolfMod = null;
+    if (isWolf(e)) {
+      if (e.wolfAtkT >= 0 && wolfAtkCache.length) {
+        const t = e.wolfAtkT;
+        let fi, lift, pitch, fwd, sq = 1;
+        if (t < 0.14) { const k = t / 0.14; fi = 0; lift = 0.01 + 0.02 * k; pitch = 0.04 + 0.05 * k; fwd = -0.03 * k; sq = 1 - 0.05 * k; }
+        else if (t < WOLF_STRIKE_T) { const k = (t - 0.14) / 0.14; fi = 1; lift = 0.03 - 0.14 * k; pitch = 0.09 - 0.07 * k; fwd = -0.03 + 0.19 * k; }
+        else if (t < 0.40) { const k = (t - WOLF_STRIKE_T) / 0.12; fi = 2; lift = -0.11 + 0.05 * k; pitch = 0.02 + 0.04 * k; fwd = 0.16 + 0.04 * k; }
+        else { const k = Math.min(1, (t - 0.40) / 0.18); fi = 3; lift = -0.06 * (1 - k); pitch = 0.06 - 0.03 * k; fwd = 0.20 - 0.16 * k; sq = 0.97 + 0.03 * k; }
+        const im = wolfAtkCache[fi];
+        if (im && im.complete && im.naturalWidth > 0) { useImg = im; wolfMod = { lift: lift, pitch: pitch, fwd: fwd, sq: sq, top: WOLF_ATK_TOP[fi] }; }
+      } else if (!e.engaged && !e.dead) {
+        const fi = wolfWalkFrame(e);
+        if (fi >= 0) useImg = wolfWalkCache[fi];
+      }
+    }
     const dims = spriteDims(e, def, useImg);
     const dw = dims.dw, dh = dims.dh;
     const shadowY = e.y + e.r * 0.92;
@@ -599,6 +695,12 @@
       else { const k = (t - 0.35) / 0.65; offX += e.facing * 0.20 * dh * (1 - k) * (1 - k); }
     }
     if (e.castT > 0) tilt += Math.sin(Math.min(1, 1 - e.castT) * Math.PI) * 0.08;
+    if (wolfMod) { bobY += wolfMod.lift * dh; tilt = wolfMod.pitch; squash = wolfMod.sq; offX += e.facing * wolfMod.fwd * dh; }
+    else if (isWolf(e) && e.engaged && !e.dead) {
+      // anticipation: sink nose-down as the pounce is about to start
+      const cyc = e.atkRate || 0.8, prog = (e.atkT || 0) / cyc;
+      if (prog > 0.6) { const k = Math.min(1, (prog - 0.6) / 0.4); tilt += 0.05 * k; bobY += 2 * k; }
+    }
     if (e.hitFlash > 0) offX += (Math.random() - 0.5) * e.hitFlash * 26;
     let pop = 1;
     if (e.spawnT > 0) {
@@ -619,7 +721,7 @@
     if (e.hitFlash > 0) { try { ctx.filter = 'brightness(1.9) saturate(1.15)'; } catch (err) { /* older canvas */ } }
     ctx.drawImage(useImg, -dw / 2, -dh + bobY, dw, dh);
     ctx.restore();
-    const topY = groundY - dh * pop + bobY;
+    const topY = groundY - dh * pop * (wolfMod ? (1 - wolfMod.top) : 1) + bobY;
     const bx = e.x + offX;
     if (!e.dead) {
       if (e.tier > 1 && !e.boss) {

@@ -53,7 +53,7 @@ global.document = {
 };
 
 const IMG_DIMS = {
-  slime_base: [365, 512], wolf_base: [843, 528],
+  slime_base: [365, 512], wolf_base: [843, 528], wolf_walk: [1068, 667], wolf_attack: [1111, 694],
   mushroom_warrior_base: [379, 512], shadow_knight_base: [501, 640],
   battlefield_meadow_16x9: [1920, 1080],
 };
@@ -106,9 +106,12 @@ cardEls[0]._listeners.click[0]();
 const cv = byId.cv;
 const pd = cv._listeners.pointerdown[0];
 const maxEnt = { n: 0 };
-for (let waveT = 0; waveT < 8; waveT++) {
-  pd({ clientY: 430 });
-  stepFrames(60); // ~1s per burst, 8 bursts: energy regen + enemy spawns
+let dbgSel = 0; // slime card selected above
+for (let waveT = 0; waveT < 12; waveT++) {
+  if ((waveT === 3 || waveT === 8) && dbgSel !== 1) { cardEls[1]._listeners.click[0](); dbgSel = 1; }
+  else if ((waveT === 6 || waveT === 10) && dbgSel !== 0) { cardEls[0]._listeners.click[0](); dbgSel = 0; }
+  pd({ clientY: [430, 300, 170][waveT % 3] });
+  stepFrames(60); // ~1s per burst, 12 bursts: energy regen + enemy spawns + wolf deploys
   maxEnt.n = Math.max(maxEnt.n, window.__dbg.ents.length);
 }
 const dbg = window.__dbg;
@@ -119,7 +122,14 @@ const spriteDraws = (k) => drawCalls.filter((s) => s.includes(k)).length;
 console.log('drawImage slime_base:', spriteDraws('slime_base'),
   '| wolf_base:', spriteDraws('wolf_base'),
   '| battlefield:', spriteDraws('battlefield'));
+const wolfWalkSrcs = drawCalls.filter((s) => s.includes('wolf_walk'));
+const wolfWalkDistinct = new Set(wolfWalkSrcs).size;
+console.log('wolf walk frames drawn:', wolfWalkSrcs.length, '| distinct walk frames:', wolfWalkDistinct,
+  '| wolf attack frames drawn:', spriteDraws('wolf_attack'));
 if (spriteDraws('slime_base') < 5) throw new Error('slime sprite was never drawn');
 if (spriteDraws('wolf_base') < 3) throw new Error('wolf sprite was never drawn');
+if (wolfWalkSrcs.length < 5) throw new Error('wolf walk animation frames were never drawn');
+if (wolfWalkDistinct < 3) throw new Error('wolf walk cycle did not cycle through its frames');
+if (spriteDraws('wolf_attack') < 1) throw new Error('wolf attack sequence was never drawn');
 if (dbg.state !== 'playing' && dbg.state !== 'lab') throw new Error('unexpected state ' + dbg.state);
 console.log('SMOKE TEST PASSED');

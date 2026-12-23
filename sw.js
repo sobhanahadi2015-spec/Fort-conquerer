@@ -1,5 +1,5 @@
 /* Service worker – caches the game so it works fully offline & is installable. */
-const CACHE = 'fort-conquer-v6';
+const CACHE = 'fort-conquer-v7';
 const ASSETS = [
   '.', 'index.html', 'css/style.css',
   'js/config.js', 'js/audio.js', 'js/game.js',
@@ -9,6 +9,14 @@ const ASSETS = [
   'assets/characters/infantry/mushroom_warrior_base.png',
   'assets/characters/infantry/shadow_knight_base.png',
   'assets/characters/animals/wolf_base.png',
+  'assets/characters/animals/wolf_walk1.png',
+  'assets/characters/animals/wolf_walk2.png',
+  'assets/characters/animals/wolf_walk3.png',
+  'assets/characters/animals/wolf_walk4.png',
+  'assets/characters/animals/wolf_attack1.png',
+  'assets/characters/animals/wolf_attack2.png',
+  'assets/characters/animals/wolf_attack3.png',
+  'assets/characters/animals/wolf_attack4.png',
   'assets/characters/infantry/robots/giant_robot_base.png',
   'assets/characters/infantry/minotaurs/minotaur_base.png',
   'assets/characters/infantry/orcs/orc_base.png',
