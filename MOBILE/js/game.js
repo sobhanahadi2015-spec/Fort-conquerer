@@ -55,11 +55,13 @@
   // Anchor convention: bottom-center of each PNG = ground contact point;
   // sprites face RIGHT and are flipped horizontally for enemies.
   const SPRITE_DEFS = {
-    slime:  { src: 'assets/characters/mini_monsters/slime_base.png', hMul: 3.1 },
-    wolf:   { src: 'assets/characters/animals/wolf_base.png', wMul: 5.4 },
-    goblin: { src: 'assets/characters/infantry/mushroom_warrior_base.png', hMul: 3.0 },
-    ogre:   { src: 'assets/characters/infantry/shadow_knight_base.png', hMul: 3.3 },
-    // bat / dragon / hybrids: designed in the next roster round -> fallback art
+    slime:  { src: 'assets/characters/mini_monsters/slime_base.png', hMul: 4.2 },
+    wolf:   { src: 'assets/characters/animals/wolf_base.png', wMul: 7.3 },
+    bat:    { src: 'assets/characters/animals/bat_base.png', hMul: 4.6, fly: true },
+    goblin: { src: 'assets/characters/infantry/mushroom_warrior_base.png', hMul: 4.1 },
+    ogre:   { src: 'assets/characters/infantry/shadow_knight_base.png', hMul: 4.5 },
+    dragon: { src: 'assets/characters/animals/dragon_base.png', hMul: 3.6 },
+    // hybrids: procedural fallback art (mixed creatures have no single sprite)
   };
   const spriteCache = {};
   Object.keys(SPRITE_DEFS).forEach((k) => {
@@ -69,6 +71,32 @@
   });
   const battlefieldImg = new Image();
   battlefieldImg.src = 'assets/environments/battlefield/battlefield_meadow_16x9.png';
+
+  // ---------- animation helpers (visual only; gameplay maths unchanged) ----------
+  let animT = 0;
+  const sparks = [];
+  function spriteDims(e, def, img) {
+    const asp = img.naturalWidth / img.naturalHeight;
+    let dw, dh;
+    if (def.wMul) { dw = e.r * def.wMul; dh = dw / asp; }
+    else { dh = e.r * def.hMul; dw = dh * asp; }
+    return { dw: dw, dh: dh };
+  }
+  function visHalf(e) {
+    const def = !e.hybrid && SPRITE_DEFS[e.species];
+    const img = def && spriteCache[e.species];
+    if (def && img && img.complete && img.naturalWidth > 0) return spriteDims(e, def, img).dw * 0.5;
+    return e.r;
+  }
+  function meleeRange(a, b) { return (visHalf(a) + visHalf(b)) * 0.82; }
+  function spawnImpact(x, y, color) {
+    for (let i = 0; i < 8; i++) {
+      if (sparks.length > 140) break;
+      const ang = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 110;
+      const L = 0.32 + Math.random() * 0.22;
+      sparks.push({ x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 30, life: L, max: L, color: color || '#ffd86b', size: 2 + Math.random() * 2.6 });
+    }
+  }
 
   // ---------- geometry ----------
   function resize() {
@@ -304,9 +332,15 @@
     combat(dt);
 
     for (let i = entities.length - 1; i >= 0; i--) {
-      if (entities[i].dead) {
-        if (entities[i].side === 'enemy') coins += entities[i].boss ? GAME_CONFIG.bossCoin : GAME_CONFIG.killCoin;
-        entities.splice(i, 1);
+      const e = entities[i];
+      if (e.dead && !e.dyingPaid) { // death animation starts; reward paid once
+        e.dyingPaid = true; e.dying = 0.45;
+        if (e.side === 'enemy') coins += e.boss ? GAME_CONFIG.bossCoin : GAME_CONFIG.killCoin;
+        spawnImpact(e.x, e.y - e.r * 0.3, e.color);
+      }
+      if (e.dying !== undefined) {
+        e.dying -= dt;
+        if (e.dying <= 0) entities.splice(i, 1);
       }
     }
 
@@ -315,7 +349,7 @@
   }
 
   function combat(dt) {
-    for (const e of entities) { e.engaged = false; if (e.hitFlash > 0) e.hitFlash -= dt; }
+    for (const e of entities) { e.engaged = false; if (e.hitFlash > 0) e.hitFlash -= dt; if (e.lunge > 0) e.lunge = Math.max(0, e.lunge - dt * 2.6); }
     let fought = false;
     for (let i = 0; i < entities.length; i++) {
       const a = entities[i]; if (a.dead) continue;
@@ -323,12 +357,33 @@
         const b = entities[j]; if (b.dead) continue;
         if (a.side === b.side) continue;
         if (a.lane !== b.lane) continue;
-        if (Math.abs(b.x - a.x) <= a.r + b.r) {
+        if (Math.abs(b.x - a.x) <= meleeRange(a, b)) {
           a.engaged = true; b.engaged = true; fought = true;
           a.hp -= b.atk * dt; b.hp -= a.atk * dt;
           a.hitFlash = 0.10; b.hitFlash = 0.10;
+          // visual attack rhythm only (damage maths unchanged): lunge + impact sparks
+          a.atkT = (a.atkT || 0) + dt; b.atkT = (b.atkT || 0) + dt;
+          if (a.atkT >= 0.45) { a.atkT = 0; a.lunge = 1; spawnImpact((a.x + b.x) / 2, a.y - a.r * 0.4, b.color); }
+          if (b.atkT >= 0.45) { b.atkT = 0; b.lunge = 1; spawnImpact((a.x + b.x) / 2, b.y - b.r * 0.4, a.color); }
           if (a.hp <= 0) a.dead = true;
           if (b.hp <= 0) b.dead = true;
+        }
+      }
+    }
+    // same-side spacing: allies queue up instead of stacking into one blob
+    for (let i = 0; i < entities.length; i++) {
+      const a = entities[i]; if (a.dead || a.engaged) continue;
+      for (let j = i + 1; j < entities.length; j++) {
+        const b = entities[j]; if (b.dead || b.engaged) continue;
+        if (a.side !== b.side || a.lane !== b.lane) continue;
+        const need = (visHalf(a) + visHalf(b)) * 0.78;
+        const d = b.x - a.x;
+        if (Math.abs(d) < need) {
+          const push = (need - Math.abs(d)) / 2 || 1;
+          const dir = d >= 0 ? 1 : -1;
+          a.x -= dir * push; b.x += dir * push;
+          a.x = Math.min(Math.max(a.x, layout.playLeft + a.r), layout.playRight - a.r);
+          b.x = Math.min(Math.max(b.x, layout.playLeft + b.r), layout.playRight - b.r);
         }
       }
     }
@@ -366,6 +421,16 @@
     if (playerFort.max > 0) drawFort(true);
     if (enemyFort.max > 0) drawFort(false);
     for (const e of entities) drawCreature(e);
+    drawSparks();
+  }
+  function drawSparks() {
+    for (const p of sparks) {
+      const a = Math.max(0, p.life / p.max);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * a + 0.6, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
   function drawBackground() {
     // Fantasy Realms battlefield backdrop (cover-cropped, anchored to the
@@ -421,32 +486,62 @@
     ctx.fillRect(x, fy, w * frac, 6);
   }
   function drawSpriteCreature(e, def, img) {
-    const groundY = e.y + e.r * 0.92;
-    const asp = img.naturalWidth / img.naturalHeight;
-    let dw, dh;
-    if (def.wMul) { dw = e.r * def.wMul; dh = dw / asp; }
-    else { dh = e.r * def.hMul; dw = dh * asp; }
-    // subtle travel bob (position-derived; no fake animation frames)
-    const bob = e.engaged ? 0 : Math.sin(e.x * 0.12) * Math.min(2, dh * 0.03);
+    const dims = spriteDims(e, def, img);
+    const dw = dims.dw, dh = dims.dh;
+    const shadowY = e.y + e.r * 0.92;
+    let groundY = shadowY;
+    const moving = !e.engaged && !e.dead;
+    let bobY = 0, tilt = 0, squash = 1;
+    if (def.fly) {
+      // flying: flap bob + wing-beat squash, hovering above the lane line
+      groundY -= dh * 0.34;
+      const flap = Math.sin(animT * 9 + e.x * 0.05);
+      bobY = flap * dh * 0.045 + (moving ? -Math.abs(Math.sin(e.x * 0.16)) * dh * 0.03 : 0);
+      squash = 1 + flap * 0.05;
+      tilt = flap * 0.03;
+    } else if (moving) {
+      // walk cycle: bounce + rock synced to ground speed (position-derived)
+      const ph = e.x * 0.22;
+      bobY = -Math.abs(Math.sin(ph)) * Math.min(4, dh * 0.07);
+      tilt = Math.sin(ph) * 0.05;
+      squash = 1 - Math.abs(Math.sin(ph)) * 0.03;
+    } else if (!e.dead) {
+      // idle breathing while engaged
+      squash = 1 + Math.sin(animT * 2.4 + e.x * 0.11) * 0.016;
+      tilt = Math.sin(animT * 1.7 + e.x * 0.13) * 0.012;
+    }
+    // attack lunge + hit recoil shake (visual only)
+    let offX = 0;
+    if (e.lunge > 0) offX += e.facing * Math.sin(e.lunge * Math.PI) * dh * 0.16;
+    if (e.hitFlash > 0) offX += (Math.random() - 0.5) * e.hitFlash * 26;
+    const dying = e.dying !== undefined && e.dying >= 0;
+    const deathP = dying ? 1 - Math.max(0, e.dying) / 0.45 : 0;
     ctx.save();
     ctx.globalAlpha = 0.28; ctx.fillStyle = '#000';
-    ctx.beginPath(); ctx.ellipse(e.x, groundY + 2, dw * 0.32, Math.max(3, dh * 0.07), 0, 0, 7); ctx.fill();
-    ctx.globalAlpha = 1;
-    if (e.facing < 0) { ctx.translate(e.x, 0); ctx.scale(-1, 1); ctx.translate(-e.x, 0); }
+    ctx.beginPath(); ctx.ellipse(e.x + offX, shadowY + 2, dw * 0.32, Math.max(3, dh * 0.07), 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = dying ? Math.max(0, 1 - deathP) : 1;
+    ctx.translate(e.x + offX, groundY);
+    if (e.facing < 0) ctx.scale(-1, 1);
+    if (dying) ctx.rotate(-deathP * 1.25);
+    else if (tilt) ctx.rotate(tilt);
+    ctx.scale(1, squash);
     if (e.hitFlash > 0) { try { ctx.filter = 'brightness(1.9) saturate(1.15)'; } catch (err) { /* older canvas */ } }
-    ctx.drawImage(img, e.x - dw / 2, groundY - dh + bob, dw, dh);
+    ctx.drawImage(img, -dw / 2, -dh + bobY, dw, dh);
     ctx.restore();
-    const topY = groundY - dh + bob;
-    if (e.tier > 1 && !e.boss) {
-      ctx.fillStyle = '#ffcc4d';
-      for (let k = 0; k < e.tier; k++) { ctx.beginPath(); ctx.arc(e.x - e.r * 0.3 + k * e.r * 0.3, topY - 14, e.r * 0.08, 0, 7); ctx.fill(); }
+    const topY = groundY - dh + bobY;
+    const bx = e.x + offX;
+    if (!e.dead) {
+      if (e.tier > 1 && !e.boss) {
+        ctx.fillStyle = '#ffcc4d';
+        for (let k = 0; k < e.tier; k++) { ctx.beginPath(); ctx.arc(bx - e.r * 0.3 + k * e.r * 0.3, topY - 14, e.r * 0.08, 0, 7); ctx.fill(); }
+      }
+      if (e.boss) { ctx.fillStyle = '#ffcc4d'; ctx.fillRect(bx - e.r * 0.4, topY - 16, e.r * 0.8, e.r * 0.18); }
+      const w = Math.max(e.r * 2, dw * 0.55), hpx = bx - w / 2, hpy = topY - 8;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(hpx, hpy, w, 4);
+      const frac = Math.max(0, e.hp / e.maxHp);
+      ctx.fillStyle = e.side === 'player' ? '#5fd86b' : '#ff5a5a';
+      ctx.fillRect(hpx, hpy, w * frac, 4);
     }
-    if (e.boss) { ctx.fillStyle = '#ffcc4d'; ctx.fillRect(e.x - e.r * 0.4, topY - 16, e.r * 0.8, e.r * 0.18); }
-    const w = Math.max(e.r * 2, dw * 0.55), hpx = e.x - w / 2, hpy = topY - 8;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(hpx, hpy, w, 4);
-    const frac = Math.max(0, e.hp / e.maxHp);
-    ctx.fillStyle = e.side === 'player' ? '#5fd86b' : '#ff5a5a';
-    ctx.fillRect(hpx, hpy, w * frac, 4);
   }
 
   function drawCreature(e) {
@@ -460,6 +555,7 @@
     }
     const x = e.x, y = e.y, r = e.r;
     ctx.save();
+    if (e.dying !== undefined) ctx.globalAlpha = Math.max(0, e.dying / 0.45);
     ctx.globalAlpha = 0.25; ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.ellipse(x, y + r * 0.85, r * 0.9, r * 0.35, 0, 0, 7); ctx.fill();
     ctx.globalAlpha = 1;
@@ -513,6 +609,12 @@
     if (!running) return;
     const dt = Math.min(0.05, (t - lastTime) / 1000 || 0);
     lastTime = t;
+    animT += dt;
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i]; p.life -= dt;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt;
+    }
     if (state === 'playing') { update(dt); updateHUD(); }
     draw();
     requestAnimationFrame(frame);

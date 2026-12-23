@@ -14,7 +14,7 @@ const drawCalls = [];
 const ctx = {
   clearRect() {}, fillRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
   stroke() {}, fill() {}, arc() {}, ellipse() {}, closePath() {},
-  save() {}, restore() {}, translate() {}, scale() {}, setTransform() {},
+  save() {}, restore() {}, translate() {}, scale() {}, rotate() {}, setTransform() {},
   drawImage(img) { drawCalls.push(img && img.src ? img.src : String(img)); },
   createRadialGradient() { return { addColorStop() {} }; },
 };

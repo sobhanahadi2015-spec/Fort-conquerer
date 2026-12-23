@@ -228,6 +228,11 @@ JOBS = [
      "assets/characters/mages/human/human_mage_light.png", 512),
     ("assets/characters/mages/human/human_mage_anemo_battle_raw.png",
      "assets/characters/mages/human/human_mage_anemo.png", 512),
+    # --- bat & dragon battle sprites (completing the roster) ---
+    ("assets/characters/animals/bat_battle_raw.png",
+     "assets/characters/animals/bat_base.png", 512),
+    ("assets/characters/animals/dragon_battle_raw.png",
+     "assets/characters/animals/dragon_base.png", 640),
 ]
 
 BG_MIN = 240  # a pixel counts as background if ALL channels exceed this

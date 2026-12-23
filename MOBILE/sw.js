@@ -1,5 +1,5 @@
 /* Fantasy Realms MOBILE service worker – offline cache for the phone version (structure mirrors PC). */
-const CACHE = 'fantasy-realms-mobile-v1';
+const CACHE = 'fantasy-realms-mobile-v2';
 const ASSETS = [
   '.', 'index.html', 'css/style.css',
   'js/config.js', 'js/audio.js', 'js/game.js',
@@ -9,6 +9,8 @@ const ASSETS = [
   'assets/characters/infantry/mushroom_warrior_base.png',
   'assets/characters/infantry/shadow_knight_base.png',
   'assets/characters/animals/wolf_base.png',
+  'assets/characters/animals/bat_base.png',
+  'assets/characters/animals/dragon_base.png',
   'assets/environments/battlefield/battlefield_meadow_16x9.png'
 ];
 
