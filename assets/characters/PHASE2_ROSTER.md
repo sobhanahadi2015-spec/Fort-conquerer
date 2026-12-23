@@ -28,11 +28,15 @@ Elemental forms progress: giant robot ✅ 7/7; minotaur ✅ 7/7 (`minotaur_{hydr
 - Animals: giant crab ✅ 7/7 (`animals/giant_crabs/giant_crab_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
 - Infantry: orc ✅ 7/7 (`infantry/orcs/orc_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
 - Infantry: ninja ✅ 7/7 (`infantry/ninjas/ninja_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
-- Mages: elven mage 🔄 3/7 (hydro/electro/pyro done); cryo/geo/light/anemo next round
+- Mages: elven mage ✅ 7/7 (`mages/elven/elven_mage_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
+- Mages: human mage ✅ 7/7 (`mages/human/human_mage_{base,hydro,electro,pyro,cryo,geo,light,anemo}.png`)
+- **🎉 ROSTER COMPLETE: all 11 creatures × 7 elements = 77/77 forms processed + neutral bases (88 canonical sprites; 95 total exports incl. legacy phase-1 files).**
 
-## ⏳ Effects library (separate from sprites) — 5/35 done
-- Done: `hydro_projectile`, `pyro_impact`, `anemo_projectile`, `electro_impact`, `cryo_projectile`
-- Remaining 30 files: the other element/type combinations (7×5 matrix)
+## ⏳ Effects library (separate from sprites) — 14/35 done
+- Done: hydro complete set (idle_aura/attack/projectile/impact/special); pyro idle_aura/attack/
+  projectile/impact; electro idle_aura/attack/impact; cryo projectile; anemo projectile
+- Remaining 21 files: pyro special; electro projectile+special; cryo idle_aura/attack/impact/
+  special; geo ×5; light ×5; anemo idle_aura/attack/impact/special
 - Exporter: `python3 tools/process_effects.py` (black-bg additive technique)
 
 Legacy prototype filenames (`*_fire`, `*_ice`, `*_lightning`) are preserved

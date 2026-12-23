@@ -9,8 +9,11 @@ Per element (naming): `<element>_idle_aura.png`, `<element>_attack.png`,
 Production technique: generated on solid black, exported as transparent PNG
 with luminance-keyed alpha; in-game drawn with additive (`lighter`) blending.
 
-Status (5/35 done):
+Status (14/35 done):
 - ✅ `hydro/hydro_projectile.png`, `pyro/pyro_impact.png`, `anemo/anemo_projectile.png`,
   `electro/electro_impact.png`, `cryo/cryo_projectile.png`
-- ⏳ remaining 30 effect files in upcoming generation rounds (7 elements x 5 types = 35 total)
+- ✅ hydro complete set (idle_aura/attack/impact/special added); pyro idle_aura/attack/projectile;
+  electro idle_aura/attack
+- ⏳ remaining 21 effect files (pyro special; electro projectile+special; cryo idle_aura/attack/
+  impact/special; geo x5; light x5; anemo idle_aura/attack/impact/special)
 - Exporter: `tools/process_effects.py`

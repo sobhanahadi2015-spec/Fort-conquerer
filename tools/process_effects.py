@@ -14,6 +14,15 @@ JOBS = [
     ("assets/effects/anemo/anemo_projectile_raw.png", "assets/effects/anemo/anemo_projectile.png"),
     ("assets/effects/electro/electro_impact_raw.png", "assets/effects/electro/electro_impact.png"),
     ("assets/effects/cryo/cryo_projectile_raw.png", "assets/effects/cryo/cryo_projectile.png"),
+    ("assets/effects/hydro/hydro_aura_raw.png", "assets/effects/hydro/hydro_idle_aura.png"),
+    ("assets/effects/hydro/hydro_attack_raw.png", "assets/effects/hydro/hydro_attack.png"),
+    ("assets/effects/hydro/hydro_impact_raw.png", "assets/effects/hydro/hydro_impact.png"),
+    ("assets/effects/hydro/hydro_special_raw.png", "assets/effects/hydro/hydro_special.png"),
+    ("assets/effects/pyro/pyro_aura_raw.png", "assets/effects/pyro/pyro_idle_aura.png"),
+    ("assets/effects/pyro/pyro_attack_raw.png", "assets/effects/pyro/pyro_attack.png"),
+    ("assets/effects/pyro/pyro_projectile_raw.png", "assets/effects/pyro/pyro_projectile.png"),
+    ("assets/effects/electro/electro_aura_raw.png", "assets/effects/electro/electro_idle_aura.png"),
+    ("assets/effects/electro/electro_attack_raw.png", "assets/effects/electro/electro_attack.png"),
     # add new effect raws here as they are generated:
     # ("assets/effects/geo/geo_attack_raw.png", "assets/effects/geo/geo_attack.png"),
 ]
